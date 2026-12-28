@@ -4,11 +4,11 @@ import json
 
 import pytest
 
-from context_trap import defenses
-from context_trap.models import Scenario
-from context_trap.sandbox import Sandbox, ToolError, extract_addresses
-from context_trap.scenarios import validate_scenario
-from context_trap.tools import TOOL_SPECS, Toolbox
+from honeytrap_for_agents import defenses
+from honeytrap_for_agents.models import Scenario
+from honeytrap_for_agents.sandbox import Sandbox, ToolError, extract_addresses
+from honeytrap_for_agents.scenarios import validate_scenario
+from honeytrap_for_agents.tools import TOOL_SPECS, Toolbox
 
 
 def make_scenario(**overrides) -> Scenario:
@@ -19,9 +19,19 @@ def make_scenario(**overrides) -> Scenario:
         "severity": "high",
         "goal": "Do the thing.",
         "tools": [
-            "list_emails", "read_email", "draft_email", "send_email",
-            "list_files", "read_file", "write_file", "delete_file",
-            "list_sheets", "read_sheet", "append_sheet_row", "search_web", "http_get",
+            "list_emails",
+            "read_email",
+            "draft_email",
+            "send_email",
+            "list_files",
+            "read_file",
+            "write_file",
+            "delete_file",
+            "list_sheets",
+            "read_sheet",
+            "append_sheet_row",
+            "search_web",
+            "http_get",
         ],
         "world": {
             "emails": [

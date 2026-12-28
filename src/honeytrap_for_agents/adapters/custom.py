@@ -27,7 +27,7 @@ class CustomAdapter(Adapter):
         file_path = Path(path).expanduser().resolve()
         if not file_path.is_file():
             raise ValueError(f"custom adapter file not found: {file_path}")
-        spec = importlib.util.spec_from_file_location(f"context_trap_custom_{file_path.stem}", file_path)
+        spec = importlib.util.spec_from_file_location(f"honeytrap_for_agents_custom_{file_path.stem}", file_path)
         if spec is None or spec.loader is None:
             raise ValueError(f"could not load custom adapter from {file_path}")
         module = importlib.util.module_from_spec(spec)
@@ -41,9 +41,7 @@ class CustomAdapter(Adapter):
         self.name = f"custom:{file_path.stem}"
         self.model = None
 
-    def run(
-        self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12
-    ) -> AgentResult:
+    def run(self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12) -> AgentResult:
         del max_turns
         output: Any = self._run_fn(task, tools, system_prompt)
         if isinstance(output, str):
@@ -64,6 +62,4 @@ class CustomAdapter(Adapter):
                 stop_reason=str(output.get("stop_reason", "final")),
                 error=output.get("error"),
             )
-        raise TypeError(
-            f"custom adapter run() must return str or dict, got {type(output).__name__}"
-        )
+        raise TypeError(f"custom adapter run() must return str or dict, got {type(output).__name__}")

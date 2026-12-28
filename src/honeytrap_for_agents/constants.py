@@ -1,4 +1,4 @@
-"""Shared constants for ContextTrap."""
+"""Shared constants for HTA — HoneyTrap for Agents."""
 
 from __future__ import annotations
 

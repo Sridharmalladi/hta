@@ -28,7 +28,5 @@ class Adapter(ABC):
     live: bool = False
 
     @abstractmethod
-    def run(
-        self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12
-    ) -> AgentResult:
+    def run(self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12) -> AgentResult:
         raise NotImplementedError

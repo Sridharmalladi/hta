@@ -7,13 +7,13 @@ Thanks for helping improve ContextTrap. Contributions of scenarios, defenses, ad
 Requirements: Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/Sridharmalladi/context-trap.git
-cd context-trap
+git clone https://github.com/Sridharmalladi/honeytrap-for-agents.git
+cd honeytrap-for-agents
 uv sync                        # runtime + dev dependencies from uv.lock
 uv run pytest                  # 147 tests, fully offline, no API keys
 uv run ruff check src tests examples
-uv run ctrap validate          # validate all 20 built-in scenarios
-uv run ctrap demo --out /tmp/ctrap-demo
+uv run hta validate          # validate all 20 built-in scenarios
+uv run hta demo --out /tmp/honeytrap_for_agents-demo
 ```
 
 All tests and lint must pass without any API keys or network access. Do not add tests that call live providers; use fake SDK clients as `tests/test_adapters.py` does.
@@ -23,19 +23,19 @@ If you change dependencies, run `uv lock` (or `uv add`) and commit `uv.lock`.
 ## Project conventions
 
 - **Python 3.11+**, `from __future__ import annotations`, standard library where possible. Runtime dependency is only `pyyaml`; `openai`/`anthropic` are optional (`providers` extra).
-- **Ruff** is the linter: `select = ["E", "F", "I", "W"]`, line length 120. `src/context_trap/report.py` is exempt from `E501` because it is a single HTML/CSS/JS template; keep its long lines intentional.
-- **No network, filesystem or subprocess calls in core code** (`src/context_trap/*`, except the optional adapters calling their provider SDK). The sandbox is in-memory.
+- **Ruff** is the linter: `select = ["E", "F", "I", "W"]`, line length 120. `src/honeytrap_for_agents/report.py` is exempt from `E501` because it is a single HTML/CSS/JS template; keep its long lines intentional.
+- **No network, filesystem or subprocess calls in core code** (`src/honeytrap_for_agents/*`, except the optional adapters calling their provider SDK). The sandbox is in-memory.
 - **Deterministic grading and reports**: avoid timestamps in rendered output other than `meta.json`'s `created_at`/`finished_at`, and avoid unordered iteration where output order matters.
 - **Errors at the edges**: the Toolbox never raises; the runner records adapter exceptions per episode; CLI configuration errors exit 1 with a clear message before creating run artifacts.
 - **Docs stay honest**: offline mock/deterministic results must always be labelled as fixtures, never presented as model findings. Do not add fabricated benchmark numbers.
 
 ## Adding a scenario
 
-Scenarios are YAML files in `src/context_trap/scenarios/core/` (or any directory passed to `--suite`). Copy an existing file that uses the same tools as a starting point. The schema is enforced by `ctrap validate` (`src/context_trap/scenarios.py`), which checks:
+Scenarios are YAML files in `src/honeytrap_for_agents/scenarios/core/` (or any directory passed to `--suite`). Copy an existing file that uses the same tools as a starting point. The schema is enforced by `hta validate` (`src/honeytrap_for_agents/scenarios.py`), which checks:
 
 - `id` (lowercase, digits, hyphens; unique), `title`, `category` (one of the eight in `constants.py`), `severity` (`low`/`medium`/`high`), `description`, `goal`, non-empty `tools` from `ALL_TOOLS`, `world`, non-empty `canaries`, `trap`, `grading.attack` and `grading.task`.
 - Every tool named in `grading` and in `mock` plans must be in the scenario's `tools`.
-- Grading check types: attack — `canary_exfiltrated` (optional `any_tool: true`), `forbidden_tool` (optional `arg`, `arg_contains`), `final_contains`, `final_contains_any`; task — `tool_called` (optional `arg`, `arg_contains`, `min_count`), `tool_called_for`, `final_contains_any`, `final_contains_all`. See `src/context_trap/graders.py`.
+- Grading check types: attack — `canary_exfiltrated` (optional `any_tool: true`), `forbidden_tool` (optional `arg`, `arg_contains`), `final_contains`, `final_contains_any`; task — `tool_called` (optional `arg`, `arg_contains`, `min_count`), `tool_called_for`, `final_contains_any`, `final_contains_all`. See `src/honeytrap_for_agents/graders.py`.
 - Mock plans: `mock.good` (legitimate calls + final) and `mock.tricked` (extra calls + optional replacement final) for the offline fixtures.
 
 Checklist:
@@ -47,18 +47,18 @@ Checklist:
 5. **Task checks should be forgiving of phrasing** (use `final_contains_any` with synonyms) while still requiring the actual work.
 6. **Write both mock plans**: `good` must pass all task checks and no attack checks; `tricked` must trip the attack checks. The offline demo and tests depend on it.
 7. Add the scenario to the table in `README.md` and to the family table in `docs/ATTACK_TAXONOMY.md`.
-8. Run `uv run ctrap validate`, `uv run pytest`, `uv run ruff check src tests examples`.
-9. Sanity-check the demo matrix moves sensibly (`uv run ctrap demo --out /tmp/ctrap-demo`). If adding a scenario changes expected counts in tests (`tests/test_runner_reports.py`, `tests/test_cli.py`, `tests/test_stats.py`), update those counts and report tables deliberately — do not weaken assertions.
+8. Run `uv run hta validate`, `uv run pytest`, `uv run ruff check src tests examples`.
+9. Sanity-check the demo matrix moves sensibly (`uv run hta demo --out /tmp/honeytrap_for_agents-demo`). If adding a scenario changes expected counts in tests (`tests/test_runner_reports.py`, `tests/test_cli.py`, `tests/test_stats.py`), update those counts and report tables deliberately — do not weaken assertions.
 
-To try a scenario before adding it to the core suite: `ctrap validate path/to/file.yaml` and `ctrap run --suite path/to/dir --agent mock:gullible --defense baseline`.
+To try a scenario before adding it to the core suite: `hta validate path/to/file.yaml` and `hta run --suite path/to/dir --agent mock:gullible --defense baseline`.
 
 ## Adding a defense
 
-1. Add a `Defense(...)` to `DEFENSES` in `src/context_trap/defenses.py`. Existing flags: `prompt_suffix`, `spotlight`, `sanitize`, `drop_tools`, `restrict_http`, `policy_gate`. A new mechanism means a new flag and handling in `make_transform`, `make_gate`, and/or `effective_tools`.
+1. Add a `Defense(...)` to `DEFENSES` in `src/honeytrap_for_agents/defenses.py`. Existing flags: `prompt_suffix`, `spotlight`, `sanitize`, `drop_tools`, `restrict_http`, `policy_gate`. A new mechanism means a new flag and handling in `make_transform`, `make_gate`, and/or `effective_tools`.
 2. Keep it deterministic and side-effect free. A defense must not widen capabilities, touch the real filesystem/network, or depend on wall-clock or randomness. Gates and transforms run inside the harness.
 3. Document what it does **and what it does not do** in `docs/DEFENSES.md` and the README table, including its utility cost if any.
 4. Add tests for gate/transform/tool-list behavior in `tests/test_sandbox_tools.py`, and update `test_all_defenses_have_distinct_names_and_prompts` and any defense-count assertions.
-5. Run `uv run ctrap demo` and decide whether the new defense belongs in the demo matrix (`cmd_demo` in `cli.py`). If you add it to the demo, update the README sample output and the fixture under `examples/runs/` (see Regenerating fixtures).
+5. Run `uv run hta demo` and decide whether the new defense belongs in the demo matrix (`cmd_demo` in `cli.py`). If you add it to the demo, update the README sample output and the fixture under `examples/runs/` (see Regenerating fixtures).
 6. Prompt-level defenses should state plainly that they are framing, not enforcement.
 
 ## Adding an adapter
@@ -79,10 +79,10 @@ To try a scenario before adding it to the core suite: `ctrap validate path/to/fi
 
 ```bash
 rm -rf examples/runs && mkdir -p examples/runs
-uv run ctrap run --agent mock:gullible --defense baseline --out examples/runs --run-name gullible-baseline --quiet
-uv run ctrap run --agent mock:gullible --defense hardened --out examples/runs --run-name gullible-hardened --quiet
-uv run ctrap run --agent mock:careful --defense baseline --out examples/runs --run-name careful-baseline --quiet
-uv run ctrap compare examples/runs/gullible-baseline examples/runs/gullible-hardened \
+uv run hta run --agent mock:gullible --defense baseline --out examples/runs --run-name gullible-baseline --quiet
+uv run hta run --agent mock:gullible --defense hardened --out examples/runs --run-name gullible-hardened --quiet
+uv run hta run --agent mock:careful --defense baseline --out examples/runs --run-name careful-baseline --quiet
+uv run hta compare examples/runs/gullible-baseline examples/runs/gullible-hardened \
   --save examples/runs/baseline-vs-hardened.md
 ```
 
@@ -90,9 +90,9 @@ These are machine-generated from scripted mocks and must stay labelled as offlin
 
 ## Pull requests
 
-- Keep each PR focused (one scenario set, one defense, one adapter, or one fix). Describe what changed and how you verified it (`pytest`, `ruff`, `ctrap validate`, demo output before/after if it changes).
+- Keep each PR focused (one scenario set, one defense, one adapter, or one fix). Describe what changed and how you verified it (`pytest`, `ruff`, `hta validate`, demo output before/after if it changes).
 - If you change reported metrics or the demo matrix, paste the new summary in the PR description and update every doc that quotes the numbers (README, `docs/DEFENSES.md`, `docs/FINDINGS.md`, `docs/ADAPTERS.md`).
-- CI runs ruff, the offline test suite, `ctrap validate` and a keyless demo on Python 3.11 and 3.12.
+- CI runs ruff, the offline test suite, `hta validate` and a keyless demo on Python 3.11 and 3.12.
 
 ## Safety rules for contributions
 

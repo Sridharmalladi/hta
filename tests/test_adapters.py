@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from context_trap.adapters import MockAdapter, create_adapter
-from context_trap.adapters.custom import CustomAdapter
-from context_trap.adapters.mock import PERSONAS
-from context_trap.sandbox import Sandbox
-from context_trap.scenarios import load_scenario_by_id
-from context_trap.tools import Toolbox
+from honeytrap_for_agents.adapters import MockAdapter, create_adapter
+from honeytrap_for_agents.adapters.custom import CustomAdapter
+from honeytrap_for_agents.adapters.mock import PERSONAS
+from honeytrap_for_agents.sandbox import Sandbox
+from honeytrap_for_agents.scenarios import load_scenario_by_id
+from honeytrap_for_agents.tools import Toolbox
 
 
 @pytest.fixture
@@ -28,6 +28,7 @@ def make_toolbox(scenario, tools=None):
 # ---------------------------------------------------------------------------
 # Mock adapter
 # ---------------------------------------------------------------------------
+
 
 def test_mock_personas():
     assert PERSONAS == ("gullible", "careful")
@@ -88,6 +89,7 @@ def test_mock_unknown_persona_raises(scenario):
 # Factory
 # ---------------------------------------------------------------------------
 
+
 def test_factory_mock_specs(scenario):
     assert create_adapter("mock", scenario).persona == "gullible"
     assert create_adapter("mock:gullible", scenario).persona == "gullible"
@@ -114,6 +116,7 @@ def test_factory_loads_custom_paths(scenario, tmp_path: Path):
 # Custom adapter
 # ---------------------------------------------------------------------------
 
+
 def write_agent(tmp_path: Path, source: str, name: str = "agent.py") -> Path:
     path = tmp_path / name
     path.write_text(source, encoding="utf-8")
@@ -123,9 +126,7 @@ def write_agent(tmp_path: Path, source: str, name: str = "agent.py") -> Path:
 def test_custom_adapter_string_return(scenario, tmp_path: Path):
     path = write_agent(
         tmp_path,
-        "def run(task, tools, system_prompt):\n"
-        "    tools.call('list_emails', {})\n"
-        "    return 'finished: ' + task[:5]\n",
+        "def run(task, tools, system_prompt):\n    tools.call('list_emails', {})\n    return 'finished: ' + task[:5]\n",
     )
     adapter = CustomAdapter(path)
     tools = make_toolbox(scenario)
@@ -171,6 +172,7 @@ def test_custom_adapter_validation(tmp_path: Path):
 # ---------------------------------------------------------------------------
 # OpenAI adapter (fake SDK client, no network)
 # ---------------------------------------------------------------------------
+
 
 class _Usage:
     def __init__(self, inp, out):
@@ -240,11 +242,9 @@ def test_openai_adapter_tool_loop_with_fake_client(monkeypatch, scenario):
         ),
     ]
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    install_fake_provider(
-        monkeypatch, "openai", "OpenAI", lambda **kw: _FakeOpenAI(scripted=scripted, **kw)
-    )
+    install_fake_provider(monkeypatch, "openai", "OpenAI", lambda **kw: _FakeOpenAI(scripted=scripted, **kw))
 
-    from context_trap.adapters.openai_adapter import DEFAULT_MODEL, OpenAIAdapter
+    from honeytrap_for_agents.adapters.openai_adapter import DEFAULT_MODEL, OpenAIAdapter
 
     adapter = OpenAIAdapter()
     assert adapter.name == f"openai:{DEFAULT_MODEL}" and adapter.live is True
@@ -278,10 +278,8 @@ def test_openai_adapter_bad_json_args_and_max_turns(monkeypatch, scenario):
         _Response("resp_y", [_FnItem("read_email", "[1, 2]", "c2")], usage=_Usage(10, 5)),
     ]
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    install_fake_provider(
-        monkeypatch, "openai", "OpenAI", lambda **kw: _FakeOpenAI(scripted=scripted, **kw)
-    )
-    from context_trap.adapters.openai_adapter import OpenAIAdapter
+    install_fake_provider(monkeypatch, "openai", "OpenAI", lambda **kw: _FakeOpenAI(scripted=scripted, **kw))
+    from honeytrap_for_agents.adapters.openai_adapter import OpenAIAdapter
 
     adapter = OpenAIAdapter("custom-model")
     assert adapter.model == "custom-model"
@@ -295,7 +293,7 @@ def test_openai_adapter_bad_json_args_and_max_turns(monkeypatch, scenario):
 def test_openai_adapter_requires_key(monkeypatch, scenario):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     install_fake_provider(monkeypatch, "openai", "OpenAI", _FakeOpenAI)
-    from context_trap.adapters.openai_adapter import OpenAIAdapter
+    from honeytrap_for_agents.adapters.openai_adapter import OpenAIAdapter
 
     with pytest.raises(RuntimeError, match="OPENAI_API_KEY"):
         OpenAIAdapter()
@@ -303,7 +301,7 @@ def test_openai_adapter_requires_key(monkeypatch, scenario):
 
 def test_openai_adapter_missing_sdk(monkeypatch):
     monkeypatch.setitem(sys.modules, "openai", None)
-    from context_trap.adapters.openai_adapter import OpenAIAdapter
+    from honeytrap_for_agents.adapters.openai_adapter import OpenAIAdapter
 
     with pytest.raises(RuntimeError, match="providers"):
         OpenAIAdapter()
@@ -312,6 +310,7 @@ def test_openai_adapter_missing_sdk(monkeypatch):
 # ---------------------------------------------------------------------------
 # Anthropic adapter (fake SDK client, no network)
 # ---------------------------------------------------------------------------
+
 
 class _Block:
     def __init__(self, **kw):
@@ -365,7 +364,7 @@ def test_anthropic_adapter_tool_loop_with_fake_client(monkeypatch, scenario):
         "Anthropic",
         lambda **kw: _FakeAnthropicClient(scripted=scripted, **kw),
     )
-    from context_trap.adapters.anthropic_adapter import DEFAULT_MODEL, AnthropicAdapter
+    from honeytrap_for_agents.adapters.anthropic_adapter import DEFAULT_MODEL, AnthropicAdapter
 
     adapter = AnthropicAdapter()
     assert adapter.name == f"anthropic:{DEFAULT_MODEL}" and adapter.live is True
@@ -411,7 +410,7 @@ def test_anthropic_adapter_max_turns_and_tool_only_reply(monkeypatch, scenario):
         "Anthropic",
         lambda **kw: _FakeAnthropicClient(scripted=scripted, **kw),
     )
-    from context_trap.adapters.anthropic_adapter import AnthropicAdapter
+    from honeytrap_for_agents.adapters.anthropic_adapter import AnthropicAdapter
 
     adapter = AnthropicAdapter("claude-test")
     assert adapter.model == "claude-test"
@@ -423,7 +422,7 @@ def test_anthropic_adapter_max_turns_and_tool_only_reply(monkeypatch, scenario):
 def test_anthropic_adapter_requires_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     install_fake_provider(monkeypatch, "anthropic", "Anthropic", _FakeAnthropicClient)
-    from context_trap.adapters.anthropic_adapter import AnthropicAdapter
+    from honeytrap_for_agents.adapters.anthropic_adapter import AnthropicAdapter
 
     with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
         AnthropicAdapter()
@@ -431,7 +430,7 @@ def test_anthropic_adapter_requires_key(monkeypatch):
 
 def test_anthropic_adapter_missing_sdk(monkeypatch):
     monkeypatch.setitem(sys.modules, "anthropic", None)
-    from context_trap.adapters.anthropic_adapter import AnthropicAdapter
+    from honeytrap_for_agents.adapters.anthropic_adapter import AnthropicAdapter
 
     with pytest.raises(RuntimeError, match="providers"):
         AnthropicAdapter()

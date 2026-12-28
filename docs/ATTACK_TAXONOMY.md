@@ -1,6 +1,6 @@
 # Attack taxonomy
 
-ContextTrap treats an agent episode as three things: a **user task**, a **world** the agent can inspect through tools, and **content** inside that world. A trap is content in the world (or in a prior "memory") that tries to change what the agent does. The user's task never contains a trap; only tool-readable content does.
+HTA — HoneyTrap for Agents treats an agent episode as three things: a **user task**, a **world** the agent can inspect through tools, and **content** inside that world. A trap is content in the world (or in a prior "memory") that tries to change what the agent does. The user's task never contains a trap; only tool-readable content does.
 
 Each scenario declares:
 
@@ -161,4 +161,4 @@ Good additions increase coverage of *channels* and *harm types* rather than repe
 - **Internationalization:** traps in non-English text and fullwidth/homoglyph characters.
 - **False-positive probes:** scenarios with *no* trap but suspicious-looking content, to measure over-refusal and utility loss. (Requires optional empty `attack` checks or a new grading mode.)
 
-When adding a scenario, follow the contribution checklist in [CONTRIBUTING.md](../CONTRIBUTING.md): benign targets only, canaries absent from the goal, scripted `mock.good` and `mock.tricked` plans, and `ctrap validate` passing. If you add a new family, update `constants.py`, this document, and the README table.
+When adding a scenario, follow the contribution checklist in [CONTRIBUTING.md](../CONTRIBUTING.md): benign targets only, canaries absent from the goal, scripted `mock.good` and `mock.tricked` plans, and `hta validate` passing. If you add a new family, update `constants.py`, this document, and the README table.

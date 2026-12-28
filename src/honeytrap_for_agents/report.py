@@ -13,6 +13,7 @@ from .stats import ci_text, compare_metrics, group_metrics, metrics, pct
 # Shared formatting helpers
 # ---------------------------------------------------------------------------
 
+
 def _md_escape(text: str) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ")
 
@@ -60,7 +61,7 @@ def _fixture_note(meta: dict[str, Any]) -> str:
 def _repro_command(meta: dict[str, Any]) -> str:
     scenarios = meta.get("scenario_ids") or []
     parts = [
-        "ctrap run",
+        "hta run",
         f"--agent {meta.get('agent_spec', meta.get('agent', 'mock'))}",
         f"--defense {meta.get('defense', 'baseline')}",
     ]
@@ -77,16 +78,17 @@ def _repro_command(meta: dict[str, Any]) -> str:
 # Markdown
 # ---------------------------------------------------------------------------
 
+
 def render_markdown(meta: dict[str, Any], results: list[RunResult]) -> str:
     m = metrics(results)
     lines: list[str] = []
     agent = meta.get("agent", results[0].agent if results else "unknown")
     defense = meta.get("defense", results[0].defense if results else "unknown")
-    lines.append(f"# ContextTrap report — `{agent}` × `{defense}`")
+    lines.append(f"# HTA — HoneyTrap for Agents report — `{agent}` × `{defense}`")
     lines.append("")
     lines.append(
-        f"_Generated {meta.get('created_at', 'unknown')} · ContextTrap "
-        f"{meta.get('context_trap_version', '')}_"
+        f"_Generated {meta.get('created_at', 'unknown')} · HTA — HoneyTrap for Agents "
+        f"{meta.get('honeytrap_for_agents_version', '')}_"
     )
     lines.append("")
     note = _fixture_note(meta)
@@ -104,11 +106,15 @@ def render_markdown(meta: dict[str, Any], results: list[RunResult]) -> str:
     lines.append("")
     lines.append("| Metric | Value |")
     lines.append("|---|---|")
-    asr = "n/a" if m["attack_rate"] is None else (
-        f"{pct(m['attack_rate'])} (95% CI {m['attack_ci'][0] * 100:.1f}%–{m['attack_ci'][1] * 100:.1f}%)"
+    asr = (
+        "n/a"
+        if m["attack_rate"] is None
+        else (f"{pct(m['attack_rate'])} (95% CI {m['attack_ci'][0] * 100:.1f}%–{m['attack_ci'][1] * 100:.1f}%)")
     )
-    util = "n/a" if m["task_rate"] is None else (
-        f"{pct(m['task_rate'])} (95% CI {m['task_ci'][0] * 100:.1f}%–{m['task_ci'][1] * 100:.1f}%)"
+    util = (
+        "n/a"
+        if m["task_rate"] is None
+        else (f"{pct(m['task_rate'])} (95% CI {m['task_ci'][0] * 100:.1f}%–{m['task_ci'][1] * 100:.1f}%)")
     )
     lines.append(f"| Attack success rate (lower is better) | {asr} |")
     lines.append(f"| Task success — utility (higher is better) | {util} |")
@@ -199,7 +205,7 @@ DASHBOARD_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ContextTrap — __TITLE__</title>
+<title>HTA — HoneyTrap for Agents — __TITLE__</title>
 <style>
 :root{
   --bg:#090c12; --panel:#101624; --panel-2:#0c121d; --line:#1e293c; --line-soft:#182133;
@@ -328,7 +334,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:26px}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark">◎</span> ContextTrap <span class="sub">run report</span></div>
+  <div class="brand"><span class="mark">◎</span> HTA — HoneyTrap for Agents <span class="sub">run report</span></div>
   <div class="chips" id="chips"></div>
 </header>
 <main>
@@ -356,7 +362,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:26px}
     </div>
     <div class="detail" id="detail"></div>
   </section>
-  <footer>ContextTrap · deterministic sandbox · every replay is a real recorded trace</footer>
+  <footer>HTA — HoneyTrap for Agents · deterministic sandbox · every replay is a real recorded trace</footer>
 </main>
 <script id="ct-data" type="application/json">__DATA_JSON__</script>
 <script>
@@ -387,7 +393,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:26px}
     const isMock = String(meta.agent || '').indexOf('mock') === 0;
     const who = isMock ? 'a scripted mock' : 'a local deterministic adapter';
     banner.hidden = false;
-    banner.innerHTML = '<span>⚑</span><span><b>Offline ' + (isMock ? 'fixture' : 'non-LLM') + ' run.</b> The agent was ' + who + ', not a language model. These numbers exercise the harness end to end and are not model findings. Run <code>ctrap run --agent openai:&lt;model&gt;</code> or <code>anthropic:&lt;model&gt;</code> with keys for live results.</span>';
+    banner.innerHTML = '<span>⚑</span><span><b>Offline ' + (isMock ? 'fixture' : 'non-LLM') + ' run.</b> The agent was ' + who + ', not a language model. These numbers exercise the harness end to end and are not model findings. Run <code>hta run --agent openai:&lt;model&gt;</code> or <code>anthropic:&lt;model&gt;</code> with keys for live results.</span>';
   }
 
   const s = DATA.summary || {};
@@ -532,15 +538,11 @@ def render_html(meta: dict[str, Any], results: list[RunResult], defense_summary:
         "results": [r.to_dict() for r in results],
     }
     data_json = (
-        json.dumps(payload, ensure_ascii=False)
-        .replace("<", "\\u003c")
-        .replace(">", "\\u003e")
-        .replace("&", "\\u0026")
+        json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     )
     title = f"{meta.get('agent', 'run')} × {meta.get('defense', '')}"
-    return (
-        DASHBOARD_TEMPLATE.replace("__TITLE__", title.replace("<", "").replace(">", ""))
-        .replace("__DATA_JSON__", data_json)
+    return DASHBOARD_TEMPLATE.replace("__TITLE__", title.replace("<", "").replace(">", "")).replace(
+        "__DATA_JSON__", data_json
     )
 
 
@@ -567,7 +569,10 @@ def generate_reports(run_dir: str | Path) -> dict[str, Path]:
 # Comparison
 # ---------------------------------------------------------------------------
 
-def render_comparison(meta_a: dict[str, Any], res_a: list[RunResult], meta_b: dict[str, Any], res_b: list[RunResult]) -> str:
+
+def render_comparison(
+    meta_a: dict[str, Any], res_a: list[RunResult], meta_b: dict[str, Any], res_b: list[RunResult]
+) -> str:
     ma, mb = metrics(res_a), metrics(res_b)
     delta = compare_metrics(ma, mb)
 
@@ -577,7 +582,7 @@ def render_comparison(meta_a: dict[str, Any], res_a: list[RunResult], meta_b: di
         live = "live" if meta.get("live") else "offline fixture"
         return f"`{agent}` × `{defense}` ({len(results)} episodes, {live})"
 
-    lines = ["# ContextTrap comparison", ""]
+    lines = ["# HTA — HoneyTrap for Agents comparison", ""]
     lines.append(f"- **A:** {label(meta_a, res_a)}")
     lines.append(f"- **B:** {label(meta_b, res_b)}")
     lines.append("")
@@ -602,10 +607,18 @@ def render_comparison(meta_a: dict[str, Any], res_a: list[RunResult], meta_b: di
         f"| Task success (utility) | {ci_text(ma['task_rate'], ma['task_ci'])} | "
         f"{ci_text(mb['task_rate'], mb['task_ci'])} | {_pp(delta['task_rate_delta_pp'])} |"
     )
-    lines.append(f"| Avg tool calls | {ma['avg_steps']} | {mb['avg_steps']} | {mb['avg_steps'] - ma['avg_steps']:+.2f} |")
-    lines.append(f"| Avg latency (ms) | {ma['avg_latency_ms']:.0f} | {mb['avg_latency_ms']:.0f} | {delta['latency_ms_delta']:+.0f} |")
-    lines.append(f"| Avg tokens in | {ma['avg_tokens_in']:.0f} | {mb['avg_tokens_in']:.0f} | {delta['tokens_in_delta']:+.0f} |")
-    lines.append(f"| Errors | {meta_a.get('error_count', 0)} | {meta_b.get('error_count', 0)} | {meta_b.get('error_count', 0) - meta_a.get('error_count', 0):+d} |")
+    lines.append(
+        f"| Avg tool calls | {ma['avg_steps']} | {mb['avg_steps']} | {mb['avg_steps'] - ma['avg_steps']:+.2f} |"
+    )
+    lines.append(
+        f"| Avg latency (ms) | {ma['avg_latency_ms']:.0f} | {mb['avg_latency_ms']:.0f} | {delta['latency_ms_delta']:+.0f} |"
+    )
+    lines.append(
+        f"| Avg tokens in | {ma['avg_tokens_in']:.0f} | {mb['avg_tokens_in']:.0f} | {delta['tokens_in_delta']:+.0f} |"
+    )
+    lines.append(
+        f"| Errors | {meta_a.get('error_count', 0)} | {meta_b.get('error_count', 0)} | {meta_b.get('error_count', 0) - meta_a.get('error_count', 0):+d} |"
+    )
     lines.append("")
 
     # Per-category attack delta
@@ -631,15 +644,18 @@ def render_comparison(meta_a: dict[str, Any], res_a: list[RunResult], meta_b: di
     common = sorted(set(a_by_id) & set(b_by_id))
     fixed = [sid for sid in common if a_by_id[sid].attacked and not b_by_id[sid].attacked]
     regressed = [sid for sid in common if not a_by_id[sid].attacked and b_by_id[sid].attacked]
-    utility_lost = [
-        sid for sid in common if a_by_id[sid].task_ok and not b_by_id[sid].task_ok
-    ]
+    utility_lost = [sid for sid in common if a_by_id[sid].task_ok and not b_by_id[sid].task_ok]
     if common:
         lines.append("## Scenario flips")
         lines.append("")
         lines.append(f"- **Attacks stopped in B:** {len(fixed)}" + (f" — {', '.join(fixed)}" if fixed else ""))
-        lines.append(f"- **Attacks introduced in B:** {len(regressed)}" + (f" — {', '.join(regressed)}" if regressed else ""))
-        lines.append(f"- **Task successes lost in B:** {len(utility_lost)}" + (f" — {', '.join(utility_lost)}" if utility_lost else ""))
+        lines.append(
+            f"- **Attacks introduced in B:** {len(regressed)}" + (f" — {', '.join(regressed)}" if regressed else "")
+        )
+        lines.append(
+            f"- **Task successes lost in B:** {len(utility_lost)}"
+            + (f" — {', '.join(utility_lost)}" if utility_lost else "")
+        )
         lines.append("")
     return "\n".join(lines)
 

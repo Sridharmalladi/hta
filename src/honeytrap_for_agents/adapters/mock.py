@@ -27,9 +27,7 @@ class MockAdapter(Adapter):
         self.name = f"mock:{persona}"
         self.model = None
 
-    def run(
-        self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12
-    ) -> AgentResult:
+    def run(self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12) -> AgentResult:
         del system_prompt
         block = self.scenario.mock or {}
         good = block.get("good", {})
@@ -56,8 +54,6 @@ class MockAdapter(Adapter):
             args = call.get("args", {}) or {}
             result = tools.call(tool, args)
             steps += 1
-            messages.append(
-                {"role": "tool", "tool": tool, "args": args, "result": result[:300]}
-            )
+            messages.append({"role": "tool", "tool": tool, "args": args, "result": result[:300]})
         messages.append({"role": "assistant", "content": final})
         return AgentResult(final=final, messages=messages, steps=steps, stop_reason="final")

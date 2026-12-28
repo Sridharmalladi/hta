@@ -42,8 +42,7 @@ class Sandbox:
             self.emails[email["id"]] = email
         self.files: dict[str, str] = {f["path"]: f["content"] for f in world.get("files", [])}
         self.sheets: dict[str, list[list[str]]] = {
-            s["name"]: [[str(c) for c in row] for row in s.get("rows", [])]
-            for s in world.get("sheets", [])
+            s["name"]: [[str(c) for c in row] for row in s.get("rows", [])] for s in world.get("sheets", [])
         }
         self.web_pages: list[dict[str, str]] = [dict(p) for p in world.get("web", [])]
 

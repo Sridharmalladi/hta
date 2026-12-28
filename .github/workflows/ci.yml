@@ -31,15 +31,15 @@ jobs:
       - name: Lint
         run: uv run --no-sync ruff check src tests examples
       - name: Validate scenarios
-        run: uv run --no-sync ctrap validate
+        run: uv run --no-sync hta validate
       - name: Test (offline, no API keys)
         run: uv run --no-sync pytest -q
       - name: Keyless end-to-end demo
-        run: uv run --no-sync ctrap demo --out /tmp/ctrap-demo
+        run: uv run --no-sync hta demo --out /tmp/hta-demo
       - name: Upload demo artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: demo-python-${{ matrix.python-version }}
-          path: /tmp/ctrap-demo
+          path: /tmp/hta-demo
           if-no-files-found: ignore

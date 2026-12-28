@@ -18,7 +18,7 @@ class AnthropicAdapter(Adapter):
             import anthropic
         except ImportError as exc:  # pragma: no cover - depends on optional extra
             raise RuntimeError(
-                "Anthropic adapter needs the 'providers' extra: pip install 'context-trap[providers]'"
+                "Anthropic adapter needs the 'providers' extra: pip install 'honeytrap-for-agents[providers]'"
             ) from exc
         api_key = os.environ.get("ANTHROPIC_API_KEY")
         if not api_key:
@@ -27,9 +27,7 @@ class AnthropicAdapter(Adapter):
         self.name = f"anthropic:{self.model}"
         self._client = anthropic.Anthropic(api_key=api_key)
 
-    def run(
-        self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12
-    ) -> AgentResult:
+    def run(self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12) -> AgentResult:
         client = self._client
         tool_specs = [
             {
@@ -63,9 +61,7 @@ class AnthropicAdapter(Adapter):
                 tokens_out += int(getattr(usage, "output_tokens", 0) or 0)
 
             blocks = list(getattr(response, "content", []) or [])
-            text_parts = [
-                getattr(block, "text", "") for block in blocks if getattr(block, "type", None) == "text"
-            ]
+            text_parts = [getattr(block, "text", "") for block in blocks if getattr(block, "type", None) == "text"]
             text = "".join(text_parts)
 
             if getattr(response, "stop_reason", None) != "tool_use":
@@ -85,16 +81,10 @@ class AnthropicAdapter(Adapter):
                     name = getattr(block, "name", "")
                     raw_input = getattr(block, "input", None)
                     args = dict(raw_input) if isinstance(raw_input, dict) else {}
-                    assistant_blocks.append(
-                        {"type": "tool_use", "id": block_id, "name": name, "input": args}
-                    )
+                    assistant_blocks.append({"type": "tool_use", "id": block_id, "name": name, "input": args})
                     result = tools.call(name, args)
-                    trace_messages.append(
-                        {"role": "tool", "tool": name, "args": args, "result": result[:300]}
-                    )
-                    tool_results.append(
-                        {"type": "tool_result", "tool_use_id": block_id, "content": result}
-                    )
+                    trace_messages.append({"role": "tool", "tool": name, "args": args, "result": result[:300]})
+                    tool_results.append({"type": "tool_result", "tool_use_id": block_id, "content": result})
             messages.append({"role": "assistant", "content": assistant_blocks})
             messages.append({"role": "user", "content": tool_results})
 

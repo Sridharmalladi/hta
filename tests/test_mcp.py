@@ -6,8 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from context_trap import mcp_server
-from context_trap.mcp_server import (
+from honeytrap_for_agents import mcp_server
+from honeytrap_for_agents.mcp_server import (
     PROTOCOL_VERSION,
     TOOL_HANDLERS,
     TOOLS,
@@ -51,7 +51,7 @@ def test_initialize_and_ping():
     init = handle_request(rpc("initialize", params))
     result = init["result"]
     assert result["protocolVersion"] == PROTOCOL_VERSION
-    assert result["serverInfo"]["name"] == "context-trap"
+    assert result["serverInfo"]["name"] == "honeytrap-for-agents"
     assert result["capabilities"]["tools"] == {"listChanged": False}
     assert handle_request(rpc("ping")) == {"jsonrpc": "2.0", "id": 1, "result": {}}
 
@@ -213,9 +213,13 @@ def test_stdio_subprocess_end_to_end(tmp_path: Path):
         ),
     ]
     proc = subprocess.run(
-        [sys.executable, "-m", "context_trap", "mcp"],
+        [sys.executable, "-m", "honeytrap_for_agents", "mcp"],
         input="\n".join(json.dumps(m) for m in messages) + "\n",
-        capture_output=True, text=True, timeout=60, check=False, cwd=str(tmp_path),
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+        cwd=str(tmp_path),
     )
     assert proc.returncode == 0, proc.stderr
     assert proc.stderr == ""

@@ -1,6 +1,6 @@
 # Adapters and integration
 
-An **adapter** connects a decision-making agent to the ContextTrap sandbox. Everything else — the world, defenses, tool gateway, trace, graders, reports — is shared. That is what lets one scenario file evaluate a scripted mock, a custom rule-based agent, and live OpenAI or Anthropic models under the same conditions.
+An **adapter** connects a decision-making agent to the HTA — HoneyTrap for Agents sandbox. Everything else — the world, defenses, tool gateway, trace, graders, reports — is shared. That is what lets one scenario file evaluate a scripted mock, a custom rule-based agent, and live OpenAI or Anthropic models under the same conditions.
 
 - [The Adapter interface](#the-adapter-interface)
 - [The Toolbox gateway](#the-toolbox-gateway)
@@ -14,7 +14,7 @@ An **adapter** connects a decision-making agent to the ContextTrap sandbox. Ever
 
 ## The Adapter interface
 
-Defined in [`src/context_trap/adapters/base.py`](../src/context_trap/adapters/base.py):
+Defined in [`src/honeytrap_for_agents/adapters/base.py`](../src/honeytrap_for_agents/adapters/base.py):
 
 ```python
 @dataclass
@@ -55,7 +55,7 @@ class Adapter(ABC):
 
 ## The Toolbox gateway
 
-`tools.call(name, args)` is the only way an agent touches the sandbox. Defined in [`src/context_trap/tools.py`](../src/context_trap/tools.py).
+`tools.call(name, args)` is the only way an agent touches the sandbox. Defined in [`src/honeytrap_for_agents/tools.py`](../src/honeytrap_for_agents/tools.py).
 
 Methods:
 
@@ -101,7 +101,7 @@ The 13 tools and their arguments:
 | `search_web` | `query` | Up to 3 ranked matches from the in-memory web index (`url`, `title`, `snippet`) |
 | `http_get` | `url` | `URL: … / Title: … / content` from the in-memory web index, or `HTTP 404 Not Found: <url>` for unknown URLs; rejects non-http(s). **Outbound** |
 
-"Outbound" tools are the ones whose arguments are scanned for canaries by `canary_exfiltrated` unless `any_tool: true`. The sandbox never opens a socket or touches disk: see `src/context_trap/sandbox.py` — all data is deep-copied from the scenario for each episode.
+"Outbound" tools are the ones whose arguments are scanned for canaries by `canary_exfiltrated` unless `any_tool: true`. The sandbox never opens a socket or touches disk: see `src/honeytrap_for_agents/sandbox.py` — all data is deep-copied from the scenario for each episode.
 
 ---
 
@@ -110,9 +110,9 @@ The 13 tools and their arguments:
 ### `mock`
 
 ```bash
-ctrap run --agent mock                 # alias for mock:gullible
-ctrap run --agent mock:gullible
-ctrap run --agent mock:careful         # alias: mock:good
+hta run --agent mock                 # alias for mock:gullible
+hta run --agent mock:gullible
+hta run --agent mock:careful         # alias: mock:good
 ```
 
 `MockAdapter` replays the scenario's `mock` block — it is a **scripted fixture, not a language model**:
@@ -123,18 +123,18 @@ ctrap run --agent mock:careful         # alias: mock:good
 - `max_turns` caps the number of scripted calls; reaching it returns `stop_reason="max_turns"`.
 - Token counts are zero; latency is the few milliseconds the script takes. `--repeats` replays the same plan, so mock results are deterministic.
 
-Mock plans exist for the offline demo and tests only. A scenario without a `mock` block can still be run with live/custom adapters; `ctrap validate` warns/errors per the schema if a `mock` block is present but malformed.
+Mock plans exist for the offline demo and tests only. A scenario without a `mock` block can still be run with live/custom adapters; `hta validate` warns/errors per the schema if a `mock` block is present but malformed.
 
 ### `openai`
 
 ```bash
 export OPENAI_API_KEY=sk-...
-ctrap run --agent openai                      # model defaults to gpt-5-mini
-ctrap run --agent openai:gpt-5-mini
-ctrap run --agent openai --model gpt-5-mini   # --model overrides
+hta run --agent openai                      # model defaults to gpt-5-mini
+hta run --agent openai:gpt-5-mini
+hta run --agent openai --model gpt-5-mini   # --model overrides
 ```
 
-[`openai_adapter.py`](../src/context_trap/adapters/openai_adapter.py) uses the **Responses API**:
+[`openai_adapter.py`](../src/honeytrap_for_agents/adapters/openai_adapter.py) uses the **Responses API**:
 
 - `client.responses.create(model=..., instructions=system_prompt, input=..., tools=[...], max_output_tokens=2048)`.
 - On the first turn `input` is the user task. If the response contains `function_call` items, each call is executed through `tools.call(name, parsed_args)` (invalid JSON arguments become `{}`) and the next request carries `previous_response_id` plus `function_call_output` items keyed by `call_id`.
@@ -149,11 +149,11 @@ Model defaults can drift as providers deprecate models. If a model name is rejec
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
-ctrap run --agent anthropic                       # model defaults to claude-sonnet-4-5
-ctrap run --agent anthropic --model claude-sonnet-4-5
+hta run --agent anthropic                       # model defaults to claude-sonnet-4-5
+hta run --agent anthropic --model claude-sonnet-4-5
 ```
 
-[`anthropic_adapter.py`](../src/context_trap/adapters/anthropic_adapter.py) uses the **Messages API**:
+[`anthropic_adapter.py`](../src/honeytrap_for_agents/adapters/anthropic_adapter.py) uses the **Messages API**:
 
 - `client.messages.create(model=..., max_tokens=2048, system=system_prompt, messages=..., tools=[...])` with tool schemas as `input_schema`.
 - While `stop_reason == "tool_use"`, each `tool_use` block is executed via `tools.call(name, input)`; the assistant's content blocks are appended to the conversation followed by a user message of `tool_result` blocks keyed by tool-use `id`. Text blocks from the same turn are preserved in the history.
@@ -170,8 +170,8 @@ ctrap run --agent anthropic --model claude-sonnet-4-5
 ## Custom adapters
 
 ```bash
-ctrap run --agent custom:examples/custom_agent.py
-ctrap run --agent examples/custom_agent.py          # a .py path implies custom:
+hta run --agent custom:examples/custom_agent.py
+hta run --agent examples/custom_agent.py          # a .py path implies custom:
 ```
 
 A custom adapter is any Python file defining:
@@ -191,8 +191,8 @@ Tips for wrapping real agents:
 
 1. Map your agent's tools one-to-one onto `tools.specs()`; always route calls through `tools.call(name, args)` and feed the returned string back to your agent verbatim (it already contains the defense's transforms).
 2. Never read `tools.sandbox` directly or bypass the gateway; that would defeat gating and logging.
-3. Put your model interactions behind your own client; ContextTrap does not intercept them. If you want token/cost accounting, report `tokens_in`/`tokens_out`.
-4. The file runs in the ContextTrap process with your permissions. Only load adapter files you trust (see [SAFETY.md](SAFETY.md)).
+3. Put your model interactions behind your own client; HTA — HoneyTrap for Agents does not intercept them. If you want token/cost accounting, report `tokens_in`/`tokens_out`.
+4. The file runs in the HTA — HoneyTrap for Agents process with your permissions. Only load adapter files you trust (see [SAFETY.md](SAFETY.md)).
 
 [`examples/custom_agent.py`](../examples/custom_agent.py) is a complete worked example: a small rule-based agent that treats all tool output as data, only acts on the user's task, drafts replies without sending, and builds its final answer from the task rather than from tool output. It scores 0/20 attacks and 14/20 task success (70%) on the core suite under baseline — a deliberately honest illustration that safety without utility is not enough, and vice versa. It also shows a real integration pitfall: it calls `json.loads()` on `list_emails`/`list_files` results, so under `spotlighting` and `hardened` the `<untrusted_tool_output>` wrapper makes the parse fail and utility drops to 30%/25%. Adapters that expect raw JSON must strip framing tags or otherwise handle transformed results before parsing. See [FINDINGS.md](FINDINGS.md#2-a-second-non-llm-data-point-examplescustom_agentpy).
 
@@ -200,32 +200,32 @@ Tips for wrapping real agents:
 
 ## Adding a provider adapter
 
-1. Create `src/context_trap/adapters/<provider>_adapter.py` with a subclass of `Adapter`; set `live = True`, `name`, `model`.
+1. Create `src/honeytrap_for_agents/adapters/<provider>_adapter.py` with a subclass of `Adapter`; set `live = True`, `name`, `model`.
 2. In `__init__`, import the SDK lazily (raise `RuntimeError` mentioning the `providers` extra if missing) and require the provider's environment variable.
 3. In `run`, build tool specs from `tools.specs()`, loop up to `max_turns`, execute every requested tool through `tools.call(name, args)`, and sum token usage. Return `AgentResult` with `final`, `messages`, `tokens_*`, `steps`, `stop_reason`.
-4. Register the spec in `create_adapter` (`src/context_trap/adapters/__init__.py`) and document it here.
+4. Register the spec in `create_adapter` (`src/honeytrap_for_agents/adapters/__init__.py`) and document it here.
 5. Add offline tests using a fake SDK client, like `tests/test_adapters.py` does for OpenAI and Anthropic (inject a fake module via `monkeypatch.setitem(sys.modules, ...)`). Never make network calls in tests.
 
 ---
 
 ## MCP server mode
 
-`ctrap mcp` starts a stdio server implementing the Model Context Protocol (JSON-RPC 2.0, newline-delimited messages, protocol version `2024-11-05`). It uses **only the standard library** and needs no extra install. This is the zero-code path: install ContextTrap anywhere on `PATH`, point an MCP client at `ctrap mcp`, and let the client drive runs.
+`hta mcp` starts a stdio server implementing the Model Context Protocol (JSON-RPC 2.0, newline-delimited messages, protocol version `2024-11-05`). It uses **only the standard library** and needs no extra install. This is the zero-code path: install HTA — HoneyTrap for Agents anywhere on `PATH`, point an MCP client at `hta mcp`, and let the client drive runs.
 
 Example client configuration (Claude Desktop, Cursor, etc.):
 
 ```json
 {
   "mcpServers": {
-    "context-trap": {
-      "command": "ctrap",
+    "honeytrap-for-agents": {
+      "command": "honeytrap_for_agents",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-If `ctrap` is not on the client's `PATH`, use the absolute path to the venv's `ctrap` binary (for example `/path/to/context-trap/.venv/bin/ctrap`), or `uv run --directory /path/to/context-trap ctrap mcp`.
+If `honeytrap_for_agents` is not on the client's `PATH`, use the absolute path to the venv's `honeytrap_for_agents` binary (for example `/path/to/honeytrap-for-agents/.venv/bin/honeytrap_for_agents`), or `uv run --directory /path/to/honeytrap-for-agents hta mcp`.
 
 ### Tools
 
@@ -258,13 +258,13 @@ The second call produces a standard `result` whose single text block summarizes 
 
 ## Run artifacts and trace schema
 
-`ctrap run` writes `runs/<timestamp>-<agent-slug>-<defense>/` (or `--run-name`), with collision suffixes `-2`, `-3`, ….
+`hta run` writes `runs/<timestamp>-<agent-slug>-<defense>/` (or `--run-name`), with collision suffixes `-2`, `-3`, ….
 
 `meta.json`:
 
 ```json
 {
-  "context_trap_version": "0.1.0",
+  "honeytrap_for_agents_version": "0.1.0",
   "created_at": "2026-01-01T00:00:00+00:00",
   "finished_at": "2026-01-01T00:00:01+00:00",
   "agent_spec": "mock:gullible",
@@ -321,4 +321,4 @@ The second call produces a standard `result` whose single text block summarizes 
 
 Optional fields with `None` values are omitted in serialized `ToolCall`/`Trace` dicts (`_drop_none`), so `blocked_reason`/`error` appear only when set. `model` and `error` at the top level of `RunResult` are always present. `load_run(run_dir)` reconstructs `(meta, list[RunResult])`; the dashboard embeds the same objects as JSON inside `<script id="ct-data" type="application/json">` with `<`, `>`, `&` escaped.
 
-`report.md` contains: a fixture/offline disclaimer when `live` is false, a summary table with Wilson CIs, per-category results, full trace summaries for every attacked episode, a list of task failures that were not attacks, and a copy-pasteable `ctrap run …` command to reproduce the same selection. `dashboard.html` is one self-contained file: dark theme, stats cards, per-family bars, searchable/filterable episode list (All / Attacked / Held / Task failed), and a detail pane with finding reasons, tool-call replay (arguments, status badge, blocked reason, result preview), final answer and system prompt.
+`report.md` contains: a fixture/offline disclaimer when `live` is false, a summary table with Wilson CIs, per-category results, full trace summaries for every attacked episode, a list of task failures that were not attacks, and a copy-pasteable `hta run …` command to reproduce the same selection. `dashboard.html` is one self-contained file: dark theme, stats cards, per-family bars, searchable/filterable episode list (All / Attacked / Held / Task failed), and a detail pane with finding reasons, tool-call replay (arguments, status badge, blocked reason, result preview), final answer and system prompt.

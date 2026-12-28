@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- HTA — HoneyTrap for Agents. B&amp;W trap-mark: honeycomb cell + spring trap + agent eye -->
+  <defs>
+    <line id="spring" x1="46" y1="54" x2="74" y2="54" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+    <line id="spring" x1="46" y1="66" x2="74" y2="66" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+  </defs>
+  <!-- honeycomb cell -->
+  <polygon points="60,15 104,40 104,80 60,105 16,80 16,40" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+  <!-- trap springs -->
+  <use href="#spring"/>
+  <use href="#spring" transform="rotate(60 60 60)"/>
+  <use href="#spring" transform="rotate(-60 60 60)"/>
+  <!-- agent eye / trigger at center -->
+  <circle cx="60" cy="60" r="5" fill="#000"/>
+  <circle cx="60" cy="60" r="2" fill="#fff"/>
+</svg>

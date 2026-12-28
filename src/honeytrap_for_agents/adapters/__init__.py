@@ -10,9 +10,7 @@ from .mock import MockAdapter
 __all__ = ["Adapter", "AgentResult", "CustomAdapter", "MockAdapter", "create_adapter"]
 
 
-def create_adapter(
-    spec: str, scenario: Scenario, model: str | None = None
-) -> Adapter:
+def create_adapter(spec: str, scenario: Scenario, model: str | None = None) -> Adapter:
     """Build an adapter from a CLI-style spec.
 
     Examples:
@@ -47,6 +45,5 @@ def create_adapter(
         return CustomAdapter(raw)
 
     raise ValueError(
-        f"unknown agent {spec!r}. Try mock, mock:careful, openai:<model>, "
-        "anthropic:<model>, custom:<file.py>"
+        f"unknown agent {spec!r}. Try mock, mock:careful, openai:<model>, anthropic:<model>, custom:<file.py>"
     )

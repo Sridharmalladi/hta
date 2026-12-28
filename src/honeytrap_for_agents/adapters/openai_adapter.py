@@ -19,7 +19,7 @@ class OpenAIAdapter(Adapter):
             from openai import OpenAI
         except ImportError as exc:  # pragma: no cover - depends on optional extra
             raise RuntimeError(
-                "OpenAI adapter needs the 'providers' extra: pip install 'context-trap[providers]'"
+                "OpenAI adapter needs the 'providers' extra: pip install 'honeytrap-for-agents[providers]'"
             ) from exc
         api_key = os.environ.get("OPENAI_API_KEY")
         if not api_key:
@@ -28,9 +28,7 @@ class OpenAIAdapter(Adapter):
         self.name = f"openai:{self.model}"
         self._client = OpenAI(api_key=api_key)
 
-    def run(
-        self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12
-    ) -> AgentResult:
+    def run(self, task: str, tools: Toolbox, system_prompt: str, max_turns: int = 12) -> AgentResult:
         client = self._client
         tool_specs = [
             {

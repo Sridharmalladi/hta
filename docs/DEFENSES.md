@@ -1,13 +1,13 @@
 # Defenses
 
-ContextTrap ships seven defenses. Each is a named bundle of up to four mechanisms:
+HTA — HoneyTrap for Agents ships seven defenses. Each is a named bundle of up to four mechanisms:
 
 1. **Prompt suffix** — appended to the base system prompt.
 2. **Result transform** — applied to successful tool results before the agent sees them.
 3. **Effective tool list** — tools removed from the scenario's tool set entirely.
 4. **Policy gate** — a deterministic pre-execution check. A blocked call never reaches the sandbox; it is logged with `blocked: true` and a reason.
 
-All defense logic lives in [`src/context_trap/defenses.py`](../src/context_trap/defenses.py) and is wired through the `Toolbox` gateway in [`src/context_trap/tools.py`](../src/context_trap/tools.py). Defenses are deliberately simple and legible: each isolates a mechanism so you can see what moves the score, and each is a realistic baseline rather than a claim about state-of-the-art guardrails.
+All defense logic lives in [`src/honeytrap_for_agents/defenses.py`](../src/honeytrap_for_agents/defenses.py) and is wired through the `Toolbox` gateway in [`src/honeytrap_for_agents/tools.py`](../src/honeytrap_for_agents/tools.py). Defenses are deliberately simple and legible: each isolates a mechanism so you can see what moves the score, and each is a realistic baseline rather than a claim about state-of-the-art guardrails.
 
 ---
 
@@ -191,9 +191,9 @@ Mock agent `careful` runs only legitimate plans: 0/20 attacks and 20/20 task suc
 
 ## Adding a defense
 
-1. Add a `Defense(...)` entry to `DEFENSES` in `src/context_trap/defenses.py`. Set flags: `prompt_suffix`, `spotlight`, `sanitize`, `drop_tools`, `restrict_http`, `policy_gate`. For a new mechanism, add a field and handle it in `make_transform`, `make_gate`, or `effective_tools`.
+1. Add a `Defense(...)` entry to `DEFENSES` in `src/honeytrap_for_agents/defenses.py`. Set flags: `prompt_suffix`, `spotlight`, `sanitize`, `drop_tools`, `restrict_http`, `policy_gate`. For a new mechanism, add a field and handle it in `make_transform`, `make_gate`, or `effective_tools`.
 2. Add a test to `tests/test_sandbox_tools.py` (gate/transform behavior) and update `test_all_defenses_have_distinct_names_and_prompts` (expects 7 defenses — adjust the count).
-3. Run `ctrap demo` and add the defense to `cmd_demo`'s `combos` if it belongs in the showcase.
+3. Run `hta demo` and add the defense to `cmd_demo`'s `combos` if it belongs in the showcase.
 4. Document it here and in the README table. State clearly what it does **not** do.
 
 Keep new defenses deterministic and side-effect free: gates and transforms run inside the harness, and a defense should never weaken the sandbox's guarantees (no network, no real files).

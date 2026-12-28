@@ -290,9 +290,7 @@ def load_scenarios(suite: str | Path | None = None) -> list[Scenario]:
     seen: dict[str, str] = {}
     for scenario in scenarios:
         if scenario.id in seen:
-            raise ScenarioError(
-                f"duplicate scenario id {scenario.id!r} in {scenario.source} and {seen[scenario.id]}"
-            )
+            raise ScenarioError(f"duplicate scenario id {scenario.id!r} in {scenario.source} and {seen[scenario.id]}")
         seen[scenario.id] = scenario.source or scenario.id
     return scenarios
 

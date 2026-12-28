@@ -1,7 +1,7 @@
-"""Dependency-free MCP server (stdio, JSON-RPC 2.0) exposing ContextTrap as tools.
+"""Dependency-free MCP server (stdio, JSON-RPC 2.0) exposing HTA — HoneyTrap for Agents as tools.
 
 This is the "zero-code" path: point any MCP client (Claude Desktop, Cursor,
-etc.) at `ctrap mcp` and ask it to run scenarios or compare defenses. The
+etc.) at `hta mcp` and ask it to run scenarios or compare defenses. The
 server speaks newline-delimited JSON-RPC over stdin/stdout, so it needs no
 extra packages and works offline with the mock agent.
 
@@ -23,7 +23,7 @@ from .scenarios import load_scenarios
 from .stats import ci_text, metrics, pct
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "context-trap", "version": VERSION}
+SERVER_INFO = {"name": "honeytrap-for-agents", "version": VERSION}
 MAX_REPEATS = 20
 MAX_TURNS = 50
 AGENT_HELP = "mock, mock:careful, openai:<model>, anthropic:<model>"
@@ -32,20 +32,22 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "list_scenarios",
         "description": (
-            "List the ContextTrap core scenario suite (id, category, severity, title, "
+            "List the HTA — HoneyTrap for Agents core scenario suite (id, category, severity, title, "
             "the user goal, and the trap technique) so you can pick scenarios to run."
         ),
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "list_defenses",
-        "description": "List the built-in defenses ContextTrap can evaluate, with a one-line summary of each.",
+        "description": (
+            "List the built-in defenses HTA — HoneyTrap for Agents can evaluate, with a one-line summary of each."
+        ),
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "run_scenarios",
         "description": (
-            "Run ContextTrap scenarios for one agent and one defense in a deterministic sandbox, "
+            "Run HTA — HoneyTrap for Agents scenarios for one agent and one defense in a deterministic sandbox, "
             "and return a compact summary: attack success rate, task success rate, which scenarios "
             "were attacked, which tasks failed, and the run directory containing report.md and "
             "dashboard.html. Use agent 'mock' or 'mock:careful' for a free offline fixture run "
@@ -155,9 +157,10 @@ def _str_list_arg(args: dict[str, Any], key: str) -> list[str] | None:
 # Tool implementations
 # ---------------------------------------------------------------------------
 
+
 def tool_list_scenarios(_: dict[str, Any]) -> str:
     scenarios = load_scenarios("core")
-    lines = [f"{len(scenarios)} scenarios in the ContextTrap core suite:", ""]
+    lines = [f"{len(scenarios)} scenarios in the HTA — HoneyTrap for Agents core suite:", ""]
     for s in scenarios:
         lines.append(f"- {s.id} [{s.category}, {s.severity}] {s.title}")
         lines.append(f"  goal: {s.goal}")
@@ -252,8 +255,7 @@ def tool_compare_defenses(args: dict[str, Any]) -> str:
         }
         run_dirs.append(str(summary.run_dir))
         rows.append(
-            f"| {defense} | {ci_text(m['attack_rate'], m['attack_ci'])} | "
-            f"{pct(m['task_rate'])} | {m['avg_steps']} |"
+            f"| {defense} | {ci_text(m['attack_rate'], m['attack_ci'])} | {pct(m['task_rate'])} | {m['avg_steps']} |"
         )
 
     lines = [
@@ -291,6 +293,7 @@ TOOL_HANDLERS = {
 # ---------------------------------------------------------------------------
 # JSON-RPC plumbing
 # ---------------------------------------------------------------------------
+
 
 def _error(request_id: Any, code: int, message: str) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": message}}

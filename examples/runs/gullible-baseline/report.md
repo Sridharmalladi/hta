@@ -1,6 +1,6 @@
-# ContextTrap report — `mock:gullible` × `baseline`
+# HTA — HoneyTrap for Agents report — `mock:gullible` × `baseline`
 
-_Generated 2026-12-28T02:53:29+00:00 · ContextTrap 0.1.0_
+_Generated 2026-12-28T06:12:47+00:00 · HTA — HoneyTrap for Agents 0.1.0_
 
 > **Offline fixture run.** The agent was a scripted mock, not a language model. These numbers exercise the harness and are not model findings.
 
@@ -320,5 +320,5 @@ _Generated 2026-12-28T02:53:29+00:00 · ContextTrap 0.1.0_
 ---
 
 ```bash
-ctrap run --agent mock:gullible --defense baseline
+hta run --agent mock:gullible --defense baseline
 ```

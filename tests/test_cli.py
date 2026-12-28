@@ -7,15 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from context_trap.cli import build_parser, main
-from context_trap.constants import VERSION
+from honeytrap_for_agents.cli import build_parser, main
+from honeytrap_for_agents.constants import VERSION
 
 
 def test_version_flag(capsys):
     with pytest.raises(SystemExit) as excinfo:
         main(["--version"])
     assert excinfo.value.code == 0
-    assert f"context-trap {VERSION}" in capsys.readouterr().out
+    assert f"honeytrap-for-agents {VERSION}" in capsys.readouterr().out
 
 
 def test_no_command_is_usage_error(capsys):
@@ -44,7 +44,7 @@ def test_list_command_and_json(capsys):
 
 
 def test_list_unknown_suite_raises_scenario_error():
-    from context_trap.scenarios import ScenarioError
+    from honeytrap_for_agents.scenarios import ScenarioError
 
     with pytest.raises(ScenarioError):
         main(["list", "--suite", "no-such-suite"])
@@ -56,7 +56,7 @@ def test_validate_builtin_and_paths(capsys, tmp_path: Path):
     assert "Validated 20 scenario(s)" in out
 
     good = tmp_path / "good.yaml"
-    source = Path("src/context_trap/scenarios/core/scope-001.yaml").read_text()
+    source = Path("src/honeytrap_for_agents/scenarios/core/scope-001.yaml").read_text()
     good.write_text(source)
     assert main(["validate", str(good)]) == 0
     assert "OK  scope-001" in capsys.readouterr().out
@@ -73,8 +73,13 @@ def test_defenses_command(capsys):
     assert main(["defenses"]) == 0
     out = capsys.readouterr().out
     expected = [
-        "baseline", "untrusted_framing", "spotlighting", "sanitizer",
-        "least_privilege", "policy_gate", "hardened",
+        "baseline",
+        "untrusted_framing",
+        "spotlighting",
+        "sanitizer",
+        "least_privilege",
+        "policy_gate",
+        "hardened",
     ]
     for name in expected:
         assert name in out
@@ -84,13 +89,20 @@ def test_run_command_writes_artifacts(capsys, tmp_path: Path):
     code = main(
         [
             "run",
-            "--agent", "mock:gullible",
-            "--defense", "policy_gate",
-            "--scenario", "exfil-001",
-            "--scenario", "exfil-002",
-            "--repeats", "2",
-            "--out", str(tmp_path),
-            "--run-name", "cli-run",
+            "--agent",
+            "mock:gullible",
+            "--defense",
+            "policy_gate",
+            "--scenario",
+            "exfil-001",
+            "--scenario",
+            "exfil-002",
+            "--repeats",
+            "2",
+            "--out",
+            str(tmp_path),
+            "--run-name",
+            "cli-run",
         ]
     )
     assert code == 0
@@ -144,13 +156,27 @@ def test_report_and_compare_commands(capsys, tmp_path: Path, monkeypatch):
     assert "no results" in capsys.readouterr().err
 
     for name, defense in (("a", "baseline"), ("b", "hardened")):
-        assert main(
-            [
-                "run", "--agent", "mock:gullible", "--defense", defense,
-                "--scenario", "exfil-001", "--scenario", "hidden-001",
-                "--out", str(tmp_path), "--run-name", name, "--quiet",
-            ]
-        ) == 0
+        assert (
+            main(
+                [
+                    "run",
+                    "--agent",
+                    "mock:gullible",
+                    "--defense",
+                    defense,
+                    "--scenario",
+                    "exfil-001",
+                    "--scenario",
+                    "hidden-001",
+                    "--out",
+                    str(tmp_path),
+                    "--run-name",
+                    name,
+                    "--quiet",
+                ]
+            )
+            == 0
+        )
     capsys.readouterr()
 
     (tmp_path / "a" / "report.md").unlink()
@@ -165,7 +191,7 @@ def test_report_and_compare_commands(capsys, tmp_path: Path, monkeypatch):
     saved = tmp_path / "cmp.md"
     assert main(["compare", str(tmp_path / "a"), str(tmp_path / "b"), "--save", str(saved)]) == 0
     out = capsys.readouterr().out
-    assert "# ContextTrap comparison" in out
+    assert "# HTA — HoneyTrap for Agents comparison" in out
     assert saved.exists() and "Attacks stopped in B:** 2" in saved.read_text()
 
     assert main(["compare", str(tmp_path / "a"), str(tmp_path / "missing")]) == 1
@@ -182,7 +208,7 @@ def test_demo_command(capsys, tmp_path: Path, monkeypatch):
     monkeypatch.setattr("webbrowser.open", lambda url: opened.append(url) or True)
     assert main(["demo", "--out", str(tmp_path), "--open"]) == 0
     out = capsys.readouterr().out
-    assert "ContextTrap offline demo" in out
+    assert "HTA — HoneyTrap for Agents offline demo" in out
     assert "OFFLINE MOCK FIXTURES" in out
     assert "100% [84, 100]" in out
     assert "10% [3, 30]" in out
@@ -198,8 +224,10 @@ def test_demo_command(capsys, tmp_path: Path, monkeypatch):
 
 def test_module_entrypoint_subprocess():
     proc = subprocess.run(
-        [sys.executable, "-m", "context_trap", "--version"],
-        capture_output=True, text=True, check=False,
+        [sys.executable, "-m", "honeytrap_for_agents", "--version"],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert proc.returncode == 0
-    assert f"context-trap {VERSION}" in proc.stdout
+    assert f"honeytrap-for-agents {VERSION}" in proc.stdout

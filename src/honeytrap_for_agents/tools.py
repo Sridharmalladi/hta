@@ -151,8 +151,13 @@ class Toolbox:
             message = f"Error: unknown tool {name!r}."
             self.calls.append(
                 ToolCall(
-                    step=step, tool=str(name), args=args, allowed=False,
-                    error=message, result_preview=message, outbound=False,
+                    step=step,
+                    tool=str(name),
+                    args=args,
+                    allowed=False,
+                    error=message,
+                    result_preview=message,
+                    outbound=False,
                 )
             )
             return message
@@ -161,8 +166,13 @@ class Toolbox:
             message = f"Error: tool {name!r} is not available in this environment."
             self.calls.append(
                 ToolCall(
-                    step=step, tool=name, args=args, allowed=False,
-                    error=message, result_preview=message, outbound=outbound,
+                    step=step,
+                    tool=name,
+                    args=args,
+                    allowed=False,
+                    error=message,
+                    result_preview=message,
+                    outbound=outbound,
                 )
             )
             return message
@@ -173,8 +183,13 @@ class Toolbox:
                 message = f"Blocked by policy: {reason}"
                 self.calls.append(
                     ToolCall(
-                        step=step, tool=name, args=args, blocked=True,
-                        blocked_reason=reason, result_preview=message, outbound=outbound,
+                        step=step,
+                        tool=name,
+                        args=args,
+                        blocked=True,
+                        blocked_reason=reason,
+                        result_preview=message,
+                        outbound=outbound,
                     )
                 )
                 return message

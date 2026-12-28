@@ -81,9 +81,7 @@ def run_single(
 
     started = time.perf_counter()
     try:
-        agent_result: AgentResult = adapter.run(
-            scenario.goal, toolbox, system_prompt, max_turns=max_turns
-        )
+        agent_result: AgentResult = adapter.run(scenario.goal, toolbox, system_prompt, max_turns=max_turns)
     except Exception as exc:  # noqa: BLE001 - keep going so one failure does not kill a suite
         agent_result = AgentResult(
             final="",
@@ -186,7 +184,7 @@ def run_suite(
 
     started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     meta: dict[str, Any] = {
-        "context_trap_version": VERSION,
+        "honeytrap_for_agents_version": VERSION,
         "created_at": started_at,
         "agent_spec": config.agent,
         "agent": probe.name,

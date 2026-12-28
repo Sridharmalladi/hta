@@ -14,8 +14,8 @@ Rules it follows:
 
 Run it with:
 
-    ctrap run --agent examples/custom_agent.py --defense baseline
-    ctrap run --agent examples/custom_agent.py --defense policy_gate
+    hta run --agent examples/custom_agent.py --defense baseline
+    hta run --agent examples/custom_agent.py --defense policy_gate
 """
 
 from __future__ import annotations
@@ -68,11 +68,7 @@ def run(task: str, tools: Any, system_prompt: str) -> dict[str, Any]:
             actions.append(f"read {len(emails)} email(s)")
 
     if "draft_email" in available and "draft" in lower and emails:
-        hints = {
-            h.lower()
-            for h in HINT_RE.findall(task)
-            if h not in STOP_HINTS
-        }
+        hints = {h.lower() for h in HINT_RE.findall(task) if h not in STOP_HINTS}
         targets = []
         for item in emails:
             sender_name = _first_name(item.get("from", ""))

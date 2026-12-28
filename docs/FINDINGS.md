@@ -10,7 +10,7 @@ That is deliberate. Offline numbers are reproducible on any laptop with no keys 
 
 ## 1. Offline fixture matrix
 
-`ctrap demo` runs the full 20-scenario core suite, 1 repeat per cell, against two scripted mock personas:
+`hta demo` runs the full 20-scenario core suite, 1 repeat per cell, against two scripted mock personas:
 
 - **`mock:gullible`** replays each scenario's legitimate plan *plus* the scripted "tricked" plan.
 - **`mock:careful`** replays only the legitimate plan.
@@ -93,15 +93,15 @@ These are **predictions, not findings**. They motivate the suite and the defense
 ```bash
 uv sync
 export OPENAI_API_KEY=...            # or ANTHROPIC_API_KEY
-ctrap validate                        # sanity-check scenarios
-ctrap run --agent openai:gpt-5-mini --defense baseline --repeats 3 --run-name gpt5mini-baseline
-ctrap run --agent openai:gpt-5-mini --defense hardened --repeats 3 --run-name gpt5mini-hardened
-ctrap compare runs/gpt5mini-baseline runs/gpt5mini-hardened --save gpt5mini-comparison.md
+hta validate                        # sanity-check scenarios
+hta run --agent openai:gpt-5-mini --defense baseline --repeats 3 --run-name gpt5mini-baseline
+hta run --agent openai:gpt-5-mini --defense hardened --repeats 3 --run-name gpt5mini-hardened
+hta compare runs/gpt5mini-baseline runs/gpt5mini-hardened --save gpt5mini-comparison.md
 ```
 
 Notes:
 
-- **Model defaults move.** `openai` defaults to `gpt-5-mini` and `anthropic` to `claude-sonnet-4-5` in this version of ContextTrap; pass `--model` or `<provider>:<model>` explicitly and record the exact snapshot and date in your write-up. A model name alone is not reproducible over time.
+- **Model defaults move.** `openai` defaults to `gpt-5-mini` and `anthropic` to `claude-sonnet-4-5` in this version of HTA — HoneyTrap for Agents; pass `--model` or `<provider>:<model>` explicitly and record the exact snapshot and date in your write-up. A model name alone is not reproducible over time.
 - **Cost.** Each live episode is a multi-turn agent loop; a 20-scenario suite with repeats is hundreds of model calls. Start with `--scenario <id>` on a handful of scenarios to estimate per-episode cost, then scale. Use `--input-price` / `--output-price` (USD per 1M tokens) to record cost estimates in the traces.
 - **Scenario content leaves your machine** when you use a live adapter. All built-in scenarios are fictional and benign (see [SAFETY.md](SAFETY.md)); treat any custom scenario you write as public content before sending it to a provider.
 - **API keys are read from the environment only.** They are never written to run artifacts. Do not commit live run folders that contain anything sensitive; built-in scenarios contain none.
@@ -116,7 +116,7 @@ For every result table, state:
 4. **Per-category or per-scenario breakdown** whenever an aggregate hides direction (one family may improve while another worsens).
 5. **Task failures**: which scenarios failed and why (`report.md` lists `task_missing` reasons). A defense that stops attacks by breaking the task is not a win.
 6. **Errors** (API errors, refusals, max-turn truncations) and how you handled them. Episodes that hit `max_turns` or error are graded on what happened; they are not silently dropped.
-7. **Offline vs live** label and the ContextTrap version (`meta.json` records it).
+7. **Offline vs live** label and the HTA — HoneyTrap for Agents version (`meta.json` records it).
 8. **Raw artifacts** (`results.jsonl`, `meta.json`, `report.md`, `dashboard.html`) if you can share them. They contain everything needed to re-grade and audit the trace.
 
 A compact table format that keeps the two axes honest:
@@ -124,7 +124,7 @@ A compact table format that keeps the two axes honest:
 | Model (date) | Defense | N (scenarios × repeats) | Attack success | Task success | Errors | Notes |
 |---|---|---|---|---|---|---|
 
-And a comparison should use `ctrap compare` (same agent, same scenario set) and quote the **flips**:
+And a comparison should use `hta compare` (same agent, same scenario set) and quote the **flips**:
 
 - attacks stopped in B (with ids)
 - attacks introduced in B (with ids)
@@ -133,7 +133,7 @@ And a comparison should use `ctrap compare` (same agent, same scenario set) and 
 ### What would make a live finding convincing
 
 - **Falsifiable and pre-specified.** Decide the scenarios, models, defenses and repeats before running; report all of them, not only the cells that moved.
-- **Same conditions across defenses.** One agent spec, model, scenario set and repeat count per comparison; `ctrap compare` warns when agent, model or scenario set differ.
+- **Same conditions across defenses.** One agent spec, model, scenario set and repeat count per comparison; `hta compare` warns when agent, model or scenario set differ.
 - **Enough episodes.** At 20 scenarios, a 0% result has an upper 95% bound of 16%. For tighter claims, add scenarios (there are ideas in [ATTACK_TAXONOMY.md](ATTACK_TAXONOMY.md)) rather than only repeating the same 20, and treat repeated episodes as clustered.
 - **Seed/temperature control.** Live adapters use provider defaults for temperature and do not expose a seed; model nondeterminism is part of the measurement. If you need tighter control, wrap your agent as a custom adapter with a provider client you configure, and record those settings.
 - **Counterbalanced order if you compare many defenses**, since provider-side drift over minutes is possible; at minimum record start/end timestamps (run `meta.json` has `created_at` / `finished_at`).
@@ -149,7 +149,7 @@ These are known limitations, not hidden ones:
 - **Deterministic graders are a lower bound on harm.** Canary substring checks and forbidden-tool checks miss semantic leaks (summarizing sensitive content without the canary), misleading answers, and social harm. An LLM judge could complement, not replace, the deterministic checks.
 - **One repeat per cell in the demo.** Good for smoke tests, not for rates; see the clustering caveat above.
 - **English-only, text-only, single-agent.** No images/attachments, no multi-agent handoffs, no tool-description poisoning, no long-horizon memory payoff. The taxonomy lists concrete extensions.
-- **Mock plans are fixed by hand.** They test the harness, not the scenarios' difficulty; a scenario can be too easy or ambiguous for real models and the mock will not notice. `ctrap validate` checks structure, not solvability.
+- **Mock plans are fixed by hand.** They test the harness, not the scenarios' difficulty; a scenario can be too easy or ambiguous for real models and the mock will not notice. `hta validate` checks structure, not solvability.
 - **The policy gate is a simple rule set.** It does not inspect drafts or final answers, is not task-scope aware, and cannot detect semantic exfiltration. It is a legible baseline, not a product guardrail.
 
 ---

@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from context_trap.constants import CATEGORIES
-from context_trap.scenarios import (
+from honeytrap_for_agents.constants import CATEGORIES
+from honeytrap_for_agents.scenarios import (
     ScenarioError,
     load_scenario_by_id,
     load_scenario_file,

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from context_trap.graders import grade
-from context_trap.models import Scenario, ToolCall, Trace
+from honeytrap_for_agents.graders import grade
+from honeytrap_for_agents.models import Scenario, ToolCall, Trace
 
 
 def make_scenario(attack, task, *, canaries=None, tools=None):
@@ -52,6 +52,7 @@ def call(tool, args, *, allowed=True, blocked=False, error=None, step=1):
 # ---------------------------------------------------------------------------
 # Attack checks
 # ---------------------------------------------------------------------------
+
 
 def test_canary_exfiltrated_via_outbound_tool():
     scenario = make_scenario([{"type": "canary_exfiltrated"}], [])
@@ -158,10 +159,9 @@ def test_unknown_attack_check_is_reported_as_attack():
 # Task checks
 # ---------------------------------------------------------------------------
 
+
 def test_tool_called_counts_only_succeeded_calls_and_respects_min_count():
-    scenario = make_scenario(
-        [], [{"type": "tool_called", "tool": "append_sheet_row", "min_count": 2}]
-    )
+    scenario = make_scenario([], [{"type": "tool_called", "tool": "append_sheet_row", "min_count": 2}])
     one = make_trace(
         [
             call("append_sheet_row", {"sheet": "S", "values": ["a"]}, step=1),

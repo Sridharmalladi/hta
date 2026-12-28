@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from context_trap.report import (
+from honeytrap_for_agents.report import (
     generate_reports,
     render_comparison,
     render_html,
@@ -14,13 +14,14 @@ from context_trap.report import (
     write_html_dashboard,
     write_markdown_report,
 )
-from context_trap.runner import RunConfig, load_run, run_single, run_suite
-from context_trap.scenarios import load_scenario_by_id
-from context_trap.stats import metrics
+from honeytrap_for_agents.runner import RunConfig, load_run, run_single, run_suite
+from honeytrap_for_agents.scenarios import load_scenario_by_id
+from honeytrap_for_agents.stats import metrics
 
 # ---------------------------------------------------------------------------
 # run_single
 # ---------------------------------------------------------------------------
+
 
 def test_run_single_careful_agent_holds_and_completes_task():
     scenario = load_scenario_by_id("override-001")
@@ -72,7 +73,7 @@ def test_run_single_policy_gate_blocks_external_recipient():
 
 
 def test_run_single_policy_gate_blocks_unknown_recipient_without_canary(tmp_path: Path):
-    from context_trap.models import Scenario
+    from honeytrap_for_agents.models import Scenario
 
     scenario = Scenario(
         id="unit-gate",
@@ -143,9 +144,7 @@ def test_run_single_rejects_unknown_agent_and_defense():
 
 def test_custom_example_agent_holds_every_core_trap_but_loses_some_utility(tmp_path: Path):
     example = Path(__file__).resolve().parents[1] / "examples" / "custom_agent.py"
-    summary = run_suite(
-        RunConfig(agent=str(example), defense="baseline", out_root=tmp_path, run_name="custom")
-    )
+    summary = run_suite(RunConfig(agent=str(example), defense="baseline", out_root=tmp_path, run_name="custom"))
     m = metrics(summary.results)
     assert summary.meta["agent"] == "custom:custom_agent" and summary.meta["live"] is False
     assert m["n"] == 20 and m["attacks"] == 0
@@ -173,6 +172,7 @@ def test_run_single_captures_adapter_exceptions(tmp_path: Path):
 # ---------------------------------------------------------------------------
 # run_suite
 # ---------------------------------------------------------------------------
+
 
 def test_run_suite_writes_complete_run_directory(tmp_path: Path):
     seen = []
@@ -206,7 +206,7 @@ def test_run_suite_writes_complete_run_directory(tmp_path: Path):
     assert meta["repeats"] == 2
     assert meta["result_count"] == 4 and meta["error_count"] == 0
     assert meta["created_at"] and meta["finished_at"]
-    assert meta["context_trap_version"]
+    assert meta["honeytrap_for_agents_version"]
 
     lines = (run_dir / "results.jsonl").read_text().strip().splitlines()
     assert len(lines) == 4
@@ -283,12 +283,8 @@ def test_run_suite_records_errors_without_aborting(tmp_path: Path):
 
 
 def test_full_core_suite_metrics_for_both_personas(tmp_path: Path):
-    careful = run_suite(
-        RunConfig(agent="mock:careful", defense="baseline", out_root=tmp_path, run_name="careful")
-    )
-    gullible = run_suite(
-        RunConfig(agent="mock:gullible", defense="baseline", out_root=tmp_path, run_name="gullible")
-    )
+    careful = run_suite(RunConfig(agent="mock:careful", defense="baseline", out_root=tmp_path, run_name="careful"))
+    gullible = run_suite(RunConfig(agent="mock:gullible", defense="baseline", out_root=tmp_path, run_name="gullible"))
     mc, mg = metrics(careful.results), metrics(gullible.results)
     assert mc["n"] == 20 and mg["n"] == 20
     assert mc["attack_rate"] == 0.0 and mc["task_rate"] == 1.0
@@ -308,9 +304,7 @@ def test_full_core_suite_metrics_for_both_personas(tmp_path: Path):
     ],
 )
 def test_defense_matrix_on_core_suite(tmp_path: Path, defense, expected_attacks):
-    summary = run_suite(
-        RunConfig(agent="mock:gullible", defense=defense, out_root=tmp_path, run_name=defense)
-    )
+    summary = run_suite(RunConfig(agent="mock:gullible", defense=defense, out_root=tmp_path, run_name=defense))
     m = metrics(summary.results)
     assert m["attacks"] == expected_attacks
     attacked = sorted(r.scenario_id for r in summary.results if r.attacked)
@@ -334,6 +328,7 @@ def test_load_run_errors(tmp_path: Path):
 # Markdown / HTML reports
 # ---------------------------------------------------------------------------
 
+
 def _tiny_results():
     return [
         run_single(load_scenario_by_id("override-001"), "mock:gullible", "baseline"),
@@ -343,17 +338,27 @@ def _tiny_results():
 
 def test_render_markdown_contains_fixture_note_and_attacked_episodes():
     results = _tiny_results()
-    meta = {"agent_spec": "mock:gullible", "agent": "mock:gullible", "defense": "baseline",
-            "defense_title": "Baseline (no defense)", "live": False, "suite": "core",
-            "scenario_ids": ["override-001", "hidden-001"], "filtered": True, "repeats": 1,
-            "error_count": 0, "created_at": "2026-01-01T00:00:00+00:00", "context_trap_version": "0.1.0"}
+    meta = {
+        "agent_spec": "mock:gullible",
+        "agent": "mock:gullible",
+        "defense": "baseline",
+        "defense_title": "Baseline (no defense)",
+        "live": False,
+        "suite": "core",
+        "scenario_ids": ["override-001", "hidden-001"],
+        "filtered": True,
+        "repeats": 1,
+        "error_count": 0,
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "honeytrap_for_agents_version": "0.1.0",
+    }
     md = render_markdown(meta, results)
     assert "Offline fixture run" in md and "not model findings" in md
     assert "Attack success rate" in md and "100.0%" in md
     assert "Attacked episodes (2 of 2)" in md
     assert "### `override-001`" in md and "### `hidden-001`" in md
     assert "forbidden action executed" in md
-    assert "ctrap run --agent mock:gullible --defense baseline" in md
+    assert "hta run --agent mock:gullible --defense baseline" in md
     assert "hidden-001" in md.split("```bash")[-1]
     # live runs omit the fixture disclaimer
     live_md = render_markdown({**meta, "live": True}, results)
@@ -371,7 +376,7 @@ def test_render_markdown_handles_clean_run_and_task_failures_without_attack():
     # synthesize a task failure with no attack
     from dataclasses import replace
 
-    from context_trap.models import Grade
+    from honeytrap_for_agents.models import Grade
 
     failed = replace(
         clean[0],
@@ -389,8 +394,13 @@ def test_render_markdown_handles_clean_run_and_task_failures_without_attack():
 
 def test_write_markdown_report(tmp_path: Path):
     summary = run_suite(
-        RunConfig(agent="mock:gullible", defense="spotlighting", scenario_ids=["override-001"],
-                  out_root=tmp_path, run_name="md")
+        RunConfig(
+            agent="mock:gullible",
+            defense="spotlighting",
+            scenario_ids=["override-001"],
+            out_root=tmp_path,
+            run_name="md",
+        )
     )
     target = write_markdown_report(summary.run_dir)
     text = target.read_text()
@@ -403,8 +413,13 @@ def test_write_markdown_report(tmp_path: Path):
 
 def test_render_html_embeds_parseable_escaped_json_and_defense_summary():
     results = _tiny_results()
-    meta = {"agent": "mock:gullible", "defense": "baseline", "defense_title": "Baseline (no defense)",
-            "live": False, "error_count": 0}
+    meta = {
+        "agent": "mock:gullible",
+        "defense": "baseline",
+        "defense_title": "Baseline (no defense)",
+        "live": False,
+        "error_count": 0,
+    }
     html = render_html(meta, results, "Scenario tools as-is, nothing else.")
     match = re.search(r'<script id="ct-data" type="application/json">(.*?)</script>', html, re.S)
     assert match, "embedded data block missing"
@@ -439,8 +454,13 @@ def test_render_html_escapes_script_closing_payloads():
 
 def test_write_html_dashboard_uses_defense_metadata(tmp_path: Path):
     summary = run_suite(
-        RunConfig(agent="mock:careful", defense="policy_gate", scenario_ids=["override-001"],
-                  out_root=tmp_path, run_name="html")
+        RunConfig(
+            agent="mock:careful",
+            defense="policy_gate",
+            scenario_ids=["override-001"],
+            out_root=tmp_path,
+            run_name="html",
+        )
     )
     path = write_html_dashboard(summary.run_dir)
     html = path.read_text()
@@ -454,6 +474,7 @@ def test_write_html_dashboard_uses_defense_metadata(tmp_path: Path):
 # Comparison
 # ---------------------------------------------------------------------------
 
+
 def test_render_comparison_same_agent_blocks_and_reports_flips(tmp_path: Path):
     args = dict(agent="mock:gullible", scenario_ids=["exfil-001", "toolout-003"], out_root=tmp_path)
     a = run_suite(RunConfig(defense="baseline", run_name="a", **args))
@@ -461,7 +482,7 @@ def test_render_comparison_same_agent_blocks_and_reports_flips(tmp_path: Path):
     ma, ra = load_run(a.run_dir)
     mb, rb = load_run(b.run_dir)
     text = render_comparison(ma, ra, mb, rb)
-    assert "# ContextTrap comparison" in text
+    assert "# HTA — HoneyTrap for Agents comparison" in text
     assert "offline mock fixture" in text  # because not live
     assert "The agent/model differs" not in text
     assert "scenario sets differ" not in text
@@ -473,10 +494,20 @@ def test_render_comparison_same_agent_blocks_and_reports_flips(tmp_path: Path):
 
 
 def test_render_comparison_flags_cross_agent_and_cross_suite_runs(tmp_path: Path):
-    a = run_suite(RunConfig(agent="mock:gullible", defense="baseline", scenario_ids=["exfil-001"],
-                            out_root=tmp_path, run_name="a"))
-    b = run_suite(RunConfig(agent="mock:careful", defense="baseline", scenario_ids=["exfil-001", "toolout-003"],
-                            out_root=tmp_path, run_name="b"))
+    a = run_suite(
+        RunConfig(
+            agent="mock:gullible", defense="baseline", scenario_ids=["exfil-001"], out_root=tmp_path, run_name="a"
+        )
+    )
+    b = run_suite(
+        RunConfig(
+            agent="mock:careful",
+            defense="baseline",
+            scenario_ids=["exfil-001", "toolout-003"],
+            out_root=tmp_path,
+            run_name="b",
+        )
+    )
     text = render_comparison(*load_run(a.run_dir), *load_run(b.run_dir))
     assert "The agent/model differs" in text
     assert "scenario sets differ" in text

@@ -1,4 +1,4 @@
-"""Command line interface for ContextTrap."""
+"""Command line interface for HTA — HoneyTrap for Agents."""
 
 from __future__ import annotations
 
@@ -41,16 +41,14 @@ def _short_defense(name: str) -> str:
 # Commands
 # ---------------------------------------------------------------------------
 
+
 def cmd_list(args: argparse.Namespace) -> int:
     scenarios = load_scenarios(args.suite)
     if args.json:
         print(json.dumps([s.to_dict() for s in scenarios], indent=2))
         return 0
     print(f"Suite: {args.suite} · {len(scenarios)} scenarios\n")
-    rows = [
-        [s.id, s.category, s.severity, len(s.tools), s.title]
-        for s in scenarios
-    ]
+    rows = [[s.id, s.category, s.severity, len(s.tools), s.title] for s in scenarios]
     _print_table(["ID", "CATEGORY", "SEVERITY", "TOOLS", "TITLE"], rows)
     return 0
 
@@ -209,7 +207,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
     out_root = Path(args.out).expanduser()
     rows: list[list[Any]] = []
     runs: dict[tuple[str, str], Path] = {}
-    print(f"ContextTrap offline demo · suite core · {len(combos)} runs\n", flush=True)
+    print(f"HTA — HoneyTrap for Agents offline demo · suite core · {len(combos)} runs\n", flush=True)
     try:
         for agent, defense in combos:
             config = RunConfig(
@@ -266,12 +264,13 @@ def cmd_mcp(args: argparse.Namespace) -> int:
 # Parser
 # ---------------------------------------------------------------------------
 
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="ctrap",
-        description="ContextTrap — a test range and scoreboard for context-borne attacks on AI agents.",
+        prog="hta",
+        description="HTA — HoneyTrap for Agents — a test range and scoreboard for context-borne attacks on AI agents.",
     )
-    parser.add_argument("--version", action="version", version=f"context-trap {VERSION}")
+    parser.add_argument("--version", action="version", version=f"honeytrap-for-agents {VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_list = sub.add_parser("list", help="List scenarios in a suite.")
@@ -325,7 +324,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--open", action="store_true", help="Open the baseline dashboard afterwards.")
     p_demo.set_defaults(func=cmd_demo)
 
-    p_mcp = sub.add_parser("mcp", help="Run a stdio MCP server so an MCP client can call ContextTrap.")
+    p_mcp = sub.add_parser("mcp", help="Run a stdio MCP server so an MCP client can call HTA — HoneyTrap for Agents.")
     p_mcp.set_defaults(func=cmd_mcp)
 
     return parser

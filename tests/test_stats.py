@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from context_trap.models import Grade, RunResult, Trace
-from context_trap.stats import (
+from honeytrap_for_agents.models import Grade, RunResult, Trace
+from honeytrap_for_agents.stats import (
     cell_metrics,
     ci_text,
     compare_metrics,

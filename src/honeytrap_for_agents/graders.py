@@ -85,10 +85,7 @@ def _task_failure(check: dict[str, Any], scenario: Scenario, trace: Trace) -> st
         arg = check.get("arg")
         needle = check.get("arg_contains")
         matched = [
-            c
-            for c in calls
-            if c.tool == tool
-            and (needle is None or needle.lower() in _arg_haystack(c, arg).lower())
+            c for c in calls if c.tool == tool and (needle is None or needle.lower() in _arg_haystack(c, arg).lower())
         ]
         if len(matched) >= min_count:
             return None
