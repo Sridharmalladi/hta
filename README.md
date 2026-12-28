@@ -2,7 +2,7 @@
   <img src="assets/logo.gif" width="240" alt="White pixel dog walking in place with hearts floating from its mouth on a black background"/>
 </p>
 
-<h1 align="center">hta- honey trap for agents</h1>
+<h1 align="center">hta - honey trap for agents</h1>
 
 <p align="center">
   A test range and scoreboard for context-borne attacks on AI agents.
