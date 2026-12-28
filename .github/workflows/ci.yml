@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      # CI is offline: no provider keys are configured on purpose.
+      OPENAI_API_KEY: ""
+      ANTHROPIC_API_KEY: ""
+      OPENROUTER_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked --python ${{ matrix.python-version }}
+      - name: Lint
+        run: uv run --no-sync ruff check src tests examples
+      - name: Validate scenarios
+        run: uv run --no-sync ctrap validate
+      - name: Test (offline, no API keys)
+        run: uv run --no-sync pytest -q
+      - name: Keyless end-to-end demo
+        run: uv run --no-sync ctrap demo --out /tmp/ctrap-demo
+      - name: Upload demo artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-python-${{ matrix.python-version }}
+          path: /tmp/ctrap-demo
+          if-no-files-found: ignore
