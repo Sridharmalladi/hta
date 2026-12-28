@@ -7,8 +7,8 @@ Thanks for helping improve ContextTrap. Contributions of scenarios, defenses, ad
 Requirements: Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/Sridharmalladi/honeytrap-for-agents.git
-cd honeytrap-for-agents
+git clone https://github.com/Sridharmalladi/hta.git
+cd hta
 uv sync                        # runtime + dev dependencies from uv.lock
 uv run pytest                  # 147 tests, fully offline, no API keys
 uv run ruff check src tests examples

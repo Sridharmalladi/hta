@@ -2,7 +2,7 @@
   <img src="assets/logo.gif" width="240" alt="White pixel dog walking in place with hearts floating from its mouth on a black background"/>
 </p>
 
-<h1 align="center">hta - honey trap for agents</h1>
+<h1 align="center">hta- honey trap for agents</h1>
 
 <p align="center">
   A test range and scoreboard for context-borne attacks on AI agents.
@@ -13,8 +13,8 @@
 Requires **Python 3.11+** and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/Sridharmalladi/honeytrap-for-agents.git
-cd honeytrap-for-agents
+git clone https://github.com/Sridharmalladi/hta.git
+cd hta
 uv sync
 uv run hta demo --out runs/demo
 ```
