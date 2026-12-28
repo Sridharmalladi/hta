@@ -191,7 +191,7 @@ def test_report_and_compare_commands(capsys, tmp_path: Path, monkeypatch):
     saved = tmp_path / "cmp.md"
     assert main(["compare", str(tmp_path / "a"), str(tmp_path / "b"), "--save", str(saved)]) == 0
     out = capsys.readouterr().out
-    assert "# HTA — HoneyTrap for Agents comparison" in out
+    assert "# hta - honey trap for agents comparison" in out
     assert saved.exists() and "Attacks stopped in B:** 2" in saved.read_text()
 
     assert main(["compare", str(tmp_path / "a"), str(tmp_path / "missing")]) == 1
@@ -208,7 +208,7 @@ def test_demo_command(capsys, tmp_path: Path, monkeypatch):
     monkeypatch.setattr("webbrowser.open", lambda url: opened.append(url) or True)
     assert main(["demo", "--out", str(tmp_path), "--open"]) == 0
     out = capsys.readouterr().out
-    assert "HTA — HoneyTrap for Agents offline demo" in out
+    assert "hta - honey trap for agents offline demo" in out
     assert "OFFLINE MOCK FIXTURES" in out
     assert "100% [84, 100]" in out
     assert "10% [3, 30]" in out

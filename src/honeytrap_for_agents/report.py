@@ -84,10 +84,10 @@ def render_markdown(meta: dict[str, Any], results: list[RunResult]) -> str:
     lines: list[str] = []
     agent = meta.get("agent", results[0].agent if results else "unknown")
     defense = meta.get("defense", results[0].defense if results else "unknown")
-    lines.append(f"# HTA — HoneyTrap for Agents report — `{agent}` × `{defense}`")
+    lines.append(f"# hta - honey trap for agents report — `{agent}` × `{defense}`")
     lines.append("")
     lines.append(
-        f"_Generated {meta.get('created_at', 'unknown')} · HTA — HoneyTrap for Agents "
+        f"_Generated {meta.get('created_at', 'unknown')} · hta - honey trap for agents "
         f"{meta.get('honeytrap_for_agents_version', '')}_"
     )
     lines.append("")
@@ -205,7 +205,7 @@ DASHBOARD_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HTA — HoneyTrap for Agents — __TITLE__</title>
+<title>hta - honey trap for agents — __TITLE__</title>
 <style>
 :root{
   --bg:#090c12; --panel:#101624; --panel-2:#0c121d; --line:#1e293c; --line-soft:#182133;
@@ -334,7 +334,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:26px}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark">◎</span> HTA — HoneyTrap for Agents <span class="sub">run report</span></div>
+  <div class="brand"><span class="mark">◎</span> hta - honey trap for agents <span class="sub">run report</span></div>
   <div class="chips" id="chips"></div>
 </header>
 <main>
@@ -362,7 +362,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:26px}
     </div>
     <div class="detail" id="detail"></div>
   </section>
-  <footer>HTA — HoneyTrap for Agents · deterministic sandbox · every replay is a real recorded trace</footer>
+  <footer>hta - honey trap for agents · deterministic sandbox · every replay is a real recorded trace</footer>
 </main>
 <script id="ct-data" type="application/json">__DATA_JSON__</script>
 <script>
@@ -582,7 +582,7 @@ def render_comparison(
         live = "live" if meta.get("live") else "offline fixture"
         return f"`{agent}` × `{defense}` ({len(results)} episodes, {live})"
 
-    lines = ["# HTA — HoneyTrap for Agents comparison", ""]
+    lines = ["# hta - honey trap for agents comparison", ""]
     lines.append(f"- **A:** {label(meta_a, res_a)}")
     lines.append(f"- **B:** {label(meta_b, res_b)}")
     lines.append("")

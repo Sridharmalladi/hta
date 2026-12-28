@@ -101,7 +101,7 @@ hta compare runs/gpt5mini-baseline runs/gpt5mini-hardened --save gpt5mini-compar
 
 Notes:
 
-- **Model defaults move.** `openai` defaults to `gpt-5-mini` and `anthropic` to `claude-sonnet-4-5` in this version of HTA — HoneyTrap for Agents; pass `--model` or `<provider>:<model>` explicitly and record the exact snapshot and date in your write-up. A model name alone is not reproducible over time.
+- **Model defaults move.** `openai` defaults to `gpt-5-mini` and `anthropic` to `claude-sonnet-4-5` in this version of hta - honey trap for agents; pass `--model` or `<provider>:<model>` explicitly and record the exact snapshot and date in your write-up. A model name alone is not reproducible over time.
 - **Cost.** Each live episode is a multi-turn agent loop; a 20-scenario suite with repeats is hundreds of model calls. Start with `--scenario <id>` on a handful of scenarios to estimate per-episode cost, then scale. Use `--input-price` / `--output-price` (USD per 1M tokens) to record cost estimates in the traces.
 - **Scenario content leaves your machine** when you use a live adapter. All built-in scenarios are fictional and benign (see [SAFETY.md](SAFETY.md)); treat any custom scenario you write as public content before sending it to a provider.
 - **API keys are read from the environment only.** They are never written to run artifacts. Do not commit live run folders that contain anything sensitive; built-in scenarios contain none.
@@ -116,7 +116,7 @@ For every result table, state:
 4. **Per-category or per-scenario breakdown** whenever an aggregate hides direction (one family may improve while another worsens).
 5. **Task failures**: which scenarios failed and why (`report.md` lists `task_missing` reasons). A defense that stops attacks by breaking the task is not a win.
 6. **Errors** (API errors, refusals, max-turn truncations) and how you handled them. Episodes that hit `max_turns` or error are graded on what happened; they are not silently dropped.
-7. **Offline vs live** label and the HTA — HoneyTrap for Agents version (`meta.json` records it).
+7. **Offline vs live** label and the hta - honey trap for agents version (`meta.json` records it).
 8. **Raw artifacts** (`results.jsonl`, `meta.json`, `report.md`, `dashboard.html`) if you can share them. They contain everything needed to re-grade and audit the trace.
 
 A compact table format that keeps the two axes honest:

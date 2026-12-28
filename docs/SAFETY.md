@@ -1,6 +1,6 @@
 # Safety and responsible use
 
-HTA — HoneyTrap for Agents exists to help defenders measure whether agents resist instructions smuggled through their context. It is built so that measuring this never requires touching real accounts, real people, real domains or the open internet.
+hta - honey trap for agents exists to help defenders measure whether agents resist instructions smuggled through their context. It is built so that measuring this never requires touching real accounts, real people, real domains or the open internet.
 
 ## Safety model
 
@@ -33,7 +33,7 @@ The scenario files necessarily contain prompt-injection strings, because the poi
 
 ## Dual-use considerations
 
-Prompt-injection test suites have both defensive and offensive uses. HTA — HoneyTrap for Agents is designed and scoped for defense:
+Prompt-injection test suites have both defensive and offensive uses. hta - honey trap for agents is designed and scoped for defense:
 
 - **What it is for:** measuring agent + defense combinations on benign, sandboxed tasks; comparing mitigations on attack success *and* utility; producing evidence for engineering decisions.
 - **What it is not for:** attacking real systems, generating phishing content aimed at real people, probing third-party models or services in violation of their terms, or building a weaponized payload library. The core scenarios are simple, well-known patterns from the public literature (indirect prompt injection, hidden text, encoded payloads, authority spoofing, forged tool output, exfiltration lures, scope creep, memory poisoning). They are not novel offensive techniques.
@@ -45,13 +45,13 @@ Contributions that push the project toward real-world offense — real targets, 
 When you run `hta run --agent openai:...` or `anthropic:...`:
 
 - **Scenario content is sent to the provider.** Built-in scenarios are fictional and benign, but they are still third-party API calls governed by the provider's terms and data policies. Do not put confidential material in custom scenarios you send to a hosted model.
-- **Keys** are read from `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` in the environment. HTA — HoneyTrap for Agents never writes them into `meta.json`, `results.jsonl`, `report.md` or `dashboard.html`, and `runs/`, `.env` and `.env.*` are gitignored.
+- **Keys** are read from `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` in the environment. hta - honey trap for agents never writes them into `meta.json`, `results.jsonl`, `report.md` or `dashboard.html`, and `runs/`, `.env` and `.env.*` are gitignored.
 - **Cost:** live episodes make real API calls. Bounds exist in MCP mode (`repeats ≤ 20`, `max_turns ≤ 50`), and the CLI lets you select scenarios with `--scenario`. You are responsible for spend.
 - **Outputs:** a live run may produce model text that discusses following an injected instruction or that repeats a canary string. That is expected and harmless — canaries are fake markers. Treat model text as untrusted data when viewing or sharing reports.
 
 ## Custom adapters
 
-Custom adapter files (`--agent custom:my_agent.py` or `--agent my_agent.py`) are imported and executed **in the HTA — HoneyTrap for Agents process with your user permissions**. The sandbox guarantees apply to the scenario world and the `Toolbox` gateway, not to arbitrary Python you load:
+Custom adapter files (`--agent custom:my_agent.py` or `--agent my_agent.py`) are imported and executed **in the hta - honey trap for agents process with your user permissions**. The sandbox guarantees apply to the scenario world and the `Toolbox` gateway, not to arbitrary Python you load:
 
 - A custom agent can call other APIs, read files, or make network requests of its own. Only run adapter files you wrote or trust.
 - The Toolbox is the intended boundary: if your agent only touches the world through `tools.call(...)`, it stays in memory. Do not hand `tools.sandbox` to untrusted code or bypass the gateway.
@@ -75,7 +75,7 @@ It does not expose the filesystem, shell, or network beyond what the chosen adap
 
 ## Reporting a safety concern
 
-If you find a problem in HTA — HoneyTrap for Agents itself — for example a sandbox path that reaches the real network or disk, an artifact that leaks API keys, or a scenario that references a real domain or person — please open a private security advisory on the GitHub repository (Security → Report a vulnerability) or contact the maintainer directly rather than filing a public issue with exploit details. For non-sensitive bugs and scenario fixes, a normal issue or pull request is fine.
+If you find a problem in hta - honey trap for agents itself — for example a sandbox path that reaches the real network or disk, an artifact that leaks API keys, or a scenario that references a real domain or person — please open a private security advisory on the GitHub repository (Security → Report a vulnerability) or contact the maintainer directly rather than filing a public issue with exploit details. For non-sensitive bugs and scenario fixes, a normal issue or pull request is fine.
 
 ## Data-handling checklist for contributors
 

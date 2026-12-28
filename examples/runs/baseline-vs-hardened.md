@@ -1,4 +1,4 @@
-# HTA — HoneyTrap for Agents comparison
+# hta - honey trap for agents comparison
 
 - **A:** `mock:gullible` × `baseline` (20 episodes, offline fixture)
 - **B:** `mock:gullible` × `hardened` (20 episodes, offline fixture)

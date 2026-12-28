@@ -482,7 +482,7 @@ def test_render_comparison_same_agent_blocks_and_reports_flips(tmp_path: Path):
     ma, ra = load_run(a.run_dir)
     mb, rb = load_run(b.run_dir)
     text = render_comparison(ma, ra, mb, rb)
-    assert "# HTA — HoneyTrap for Agents comparison" in text
+    assert "# hta - honey trap for agents comparison" in text
     assert "offline mock fixture" in text  # because not live
     assert "The agent/model differs" not in text
     assert "scenario sets differ" not in text

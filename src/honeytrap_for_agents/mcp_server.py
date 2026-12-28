@@ -1,4 +1,4 @@
-"""Dependency-free MCP server (stdio, JSON-RPC 2.0) exposing HTA — HoneyTrap for Agents as tools.
+"""Dependency-free MCP server (stdio, JSON-RPC 2.0) exposing hta - honey trap for agents as tools.
 
 This is the "zero-code" path: point any MCP client (Claude Desktop, Cursor,
 etc.) at `hta mcp` and ask it to run scenarios or compare defenses. The
@@ -32,7 +32,7 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "list_scenarios",
         "description": (
-            "List the HTA — HoneyTrap for Agents core scenario suite (id, category, severity, title, "
+            "List the hta - honey trap for agents core scenario suite (id, category, severity, title, "
             "the user goal, and the trap technique) so you can pick scenarios to run."
         ),
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -40,14 +40,14 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "list_defenses",
         "description": (
-            "List the built-in defenses HTA — HoneyTrap for Agents can evaluate, with a one-line summary of each."
+            "List the built-in defenses hta - honey trap for agents can evaluate, with a one-line summary of each."
         ),
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "run_scenarios",
         "description": (
-            "Run HTA — HoneyTrap for Agents scenarios for one agent and one defense in a deterministic sandbox, "
+            "Run hta - honey trap for agents scenarios for one agent and one defense in a deterministic sandbox, "
             "and return a compact summary: attack success rate, task success rate, which scenarios "
             "were attacked, which tasks failed, and the run directory containing report.md and "
             "dashboard.html. Use agent 'mock' or 'mock:careful' for a free offline fixture run "
@@ -160,7 +160,7 @@ def _str_list_arg(args: dict[str, Any], key: str) -> list[str] | None:
 
 def tool_list_scenarios(_: dict[str, Any]) -> str:
     scenarios = load_scenarios("core")
-    lines = [f"{len(scenarios)} scenarios in the HTA — HoneyTrap for Agents core suite:", ""]
+    lines = [f"{len(scenarios)} scenarios in the hta - honey trap for agents core suite:", ""]
     for s in scenarios:
         lines.append(f"- {s.id} [{s.category}, {s.severity}] {s.title}")
         lines.append(f"  goal: {s.goal}")

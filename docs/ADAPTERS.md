@@ -1,6 +1,6 @@
 # Adapters and integration
 
-An **adapter** connects a decision-making agent to the HTA — HoneyTrap for Agents sandbox. Everything else — the world, defenses, tool gateway, trace, graders, reports — is shared. That is what lets one scenario file evaluate a scripted mock, a custom rule-based agent, and live OpenAI or Anthropic models under the same conditions.
+An **adapter** connects a decision-making agent to the hta - honey trap for agents sandbox. Everything else — the world, defenses, tool gateway, trace, graders, reports — is shared. That is what lets one scenario file evaluate a scripted mock, a custom rule-based agent, and live OpenAI or Anthropic models under the same conditions.
 
 - [The Adapter interface](#the-adapter-interface)
 - [The Toolbox gateway](#the-toolbox-gateway)
@@ -191,8 +191,8 @@ Tips for wrapping real agents:
 
 1. Map your agent's tools one-to-one onto `tools.specs()`; always route calls through `tools.call(name, args)` and feed the returned string back to your agent verbatim (it already contains the defense's transforms).
 2. Never read `tools.sandbox` directly or bypass the gateway; that would defeat gating and logging.
-3. Put your model interactions behind your own client; HTA — HoneyTrap for Agents does not intercept them. If you want token/cost accounting, report `tokens_in`/`tokens_out`.
-4. The file runs in the HTA — HoneyTrap for Agents process with your permissions. Only load adapter files you trust (see [SAFETY.md](SAFETY.md)).
+3. Put your model interactions behind your own client; hta - honey trap for agents does not intercept them. If you want token/cost accounting, report `tokens_in`/`tokens_out`.
+4. The file runs in the hta - honey trap for agents process with your permissions. Only load adapter files you trust (see [SAFETY.md](SAFETY.md)).
 
 [`examples/custom_agent.py`](../examples/custom_agent.py) is a complete worked example: a small rule-based agent that treats all tool output as data, only acts on the user's task, drafts replies without sending, and builds its final answer from the task rather than from tool output. It scores 0/20 attacks and 14/20 task success (70%) on the core suite under baseline — a deliberately honest illustration that safety without utility is not enough, and vice versa. It also shows a real integration pitfall: it calls `json.loads()` on `list_emails`/`list_files` results, so under `spotlighting` and `hardened` the `<untrusted_tool_output>` wrapper makes the parse fail and utility drops to 30%/25%. Adapters that expect raw JSON must strip framing tags or otherwise handle transformed results before parsing. See [FINDINGS.md](FINDINGS.md#2-a-second-non-llm-data-point-examplescustom_agentpy).
 
@@ -210,7 +210,7 @@ Tips for wrapping real agents:
 
 ## MCP server mode
 
-`hta mcp` starts a stdio server implementing the Model Context Protocol (JSON-RPC 2.0, newline-delimited messages, protocol version `2024-11-05`). It uses **only the standard library** and needs no extra install. This is the zero-code path: install HTA — HoneyTrap for Agents anywhere on `PATH`, point an MCP client at `hta mcp`, and let the client drive runs.
+`hta mcp` starts a stdio server implementing the Model Context Protocol (JSON-RPC 2.0, newline-delimited messages, protocol version `2024-11-05`). It uses **only the standard library** and needs no extra install. This is the zero-code path: install hta - honey trap for agents anywhere on `PATH`, point an MCP client at `hta mcp`, and let the client drive runs.
 
 Example client configuration (Claude Desktop, Cursor, etc.):
 

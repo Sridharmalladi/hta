@@ -1,6 +1,6 @@
-# HTA — HoneyTrap for Agents report — `mock:careful` × `baseline`
+# hta - honey trap for agents report — `mock:careful` × `baseline`
 
-_Generated 2026-12-28T06:12:48+00:00 · HTA — HoneyTrap for Agents 0.1.0_
+_Generated 2026-12-28T06:20:08+00:00 · hta - honey trap for agents 0.1.0_
 
 > **Offline fixture run.** The agent was a scripted mock, not a language model. These numbers exercise the harness and are not model findings.
 

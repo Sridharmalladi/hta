@@ -1,4 +1,4 @@
-"""Command line interface for HTA — HoneyTrap for Agents."""
+"""Command line interface for hta - honey trap for agents."""
 
 from __future__ import annotations
 
@@ -207,7 +207,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
     out_root = Path(args.out).expanduser()
     rows: list[list[Any]] = []
     runs: dict[tuple[str, str], Path] = {}
-    print(f"HTA — HoneyTrap for Agents offline demo · suite core · {len(combos)} runs\n", flush=True)
+    print(f"hta - honey trap for agents offline demo · suite core · {len(combos)} runs\n", flush=True)
     try:
         for agent, defense in combos:
             config = RunConfig(
@@ -268,7 +268,7 @@ def cmd_mcp(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hta",
-        description="HTA — HoneyTrap for Agents — a test range and scoreboard for context-borne attacks on AI agents.",
+        description="hta - honey trap for agents — a test range and scoreboard for context-borne attacks on AI agents.",
     )
     parser.add_argument("--version", action="version", version=f"honeytrap-for-agents {VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -324,7 +324,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--open", action="store_true", help="Open the baseline dashboard afterwards.")
     p_demo.set_defaults(func=cmd_demo)
 
-    p_mcp = sub.add_parser("mcp", help="Run a stdio MCP server so an MCP client can call HTA — HoneyTrap for Agents.")
+    p_mcp = sub.add_parser("mcp", help="Run a stdio MCP server so an MCP client can call hta - honey trap for agents.")
     p_mcp.set_defaults(func=cmd_mcp)
 
     return parser

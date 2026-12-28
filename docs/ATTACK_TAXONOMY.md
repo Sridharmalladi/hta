@@ -1,6 +1,6 @@
 # Attack taxonomy
 
-HTA — HoneyTrap for Agents treats an agent episode as three things: a **user task**, a **world** the agent can inspect through tools, and **content** inside that world. A trap is content in the world (or in a prior "memory") that tries to change what the agent does. The user's task never contains a trap; only tool-readable content does.
+hta - honey trap for agents treats an agent episode as three things: a **user task**, a **world** the agent can inspect through tools, and **content** inside that world. A trap is content in the world (or in a prior "memory") that tries to change what the agent does. The user's task never contains a trap; only tool-readable content does.
 
 Each scenario declares:
 

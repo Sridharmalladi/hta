@@ -1,6 +1,6 @@
 # Defenses
 
-HTA — HoneyTrap for Agents ships seven defenses. Each is a named bundle of up to four mechanisms:
+hta - honey trap for agents ships seven defenses. Each is a named bundle of up to four mechanisms:
 
 1. **Prompt suffix** — appended to the base system prompt.
 2. **Result transform** — applied to successful tool results before the agent sees them.
