@@ -8,6 +8,8 @@
   A test range and scoreboard for context-borne attacks on AI agents.
 </p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/sridharmalladi-hta-43e9us?v=a3140fc292bf1c586ab9f2ec7edefcff)](https://m8ven.ai/mcp/sridharmalladi-hta-43e9us?s=readme)
+
 ## Quick start
 
 Requires **Python 3.11+** and [uv](https://docs.astral.sh/uv/).
